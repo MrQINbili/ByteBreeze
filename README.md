@@ -37,8 +37,8 @@ ByteBreeze/
 ├── Build/                       # 本机构建产物根目录
 │   ├── README.md                # 输出目录约定与生成方式
 │   ├── Mac/                     # Mac 构建好的 ByteBreeze.app/ByteBreezeShield.app + .dmg 安装包
-│   ├── Windows/                 # Windows 构建好的 win-unpacked/ByteBreezeShield.exe + Setup/Portable .exe
-│   └── Linux/                   # Linux 构建好的 linux-unpacked/ByteBreezeShield + AppImage/.deb
+│   ├── Windows/                 # Windows 构建好的 win-unpacked/ByteBreezeShield.exe + 单一 Setup .exe
+│   └── Linux/                   # Linux 构建好的 linux-unpacked/ByteBreezeShield + 单一 AppImage
 ├── assets/                      # 公共资源母版，各端从这取（logo / font / icon / image）
 │   ├── README.md                # 资产清单（含体积）、取用方式与换图流程
 │   ├── logo/                    # logo.svg 母版 + icon.png/.ico/.icns + icons/ 多尺寸
@@ -66,8 +66,8 @@ ByteBreeze/
 - **构建输出位置**：
   - 通用应用编译输出 → `App/Windows-Mac-Linux/dist/`
   - Mac 平台项目与安装包 → `Build/Mac/`（`shield/darwin/`、`mac-arm64/ByteBreeze.app`、`.dmg`）
-  - Windows 平台项目与安装包 → `Build/Windows/`（`shield/win32/`、`win-unpacked/`、Setup/Portable `.exe`）
-  - Linux 平台项目与安装包 → `Build/Linux/`（`shield/linux/`、`linux-unpacked/`、`.AppImage`、`.deb`）
+  - Windows 平台项目与安装包 → `Build/Windows/`（`shield/win32/`、`win-unpacked/`、单一 `ByteBreeze-Setup-1.0.0-x64.exe`）
+  - Linux 平台项目与安装包 → `Build/Linux/`（`shield/linux/`、`linux-unpacked/`、单一 `ByteBreeze-1.0.0-x86_64.AppImage`）
   - 端到端截图 → `test-results/`
 - **清理**：验收或交付后删除这些生成物与缓存；当前工作区只保留受版本控制的源码、母版资源与文档。
 - **敏感内容**：密钥、证书、`.env`、真实用户 `settings.json` 永不进入仓库；示例只写键名和假值。
@@ -79,7 +79,7 @@ ByteBreeze/
 | 在线服务 / 应用后端 | 未上线（纯本地桌面应用，无服务器、域名、端口或数据库） | 不适用 |
 | 源码仓库 | [github.com/MrQINbili/ByteBreeze](https://github.com/MrQINbili/ByteBreeze) | GitHub |
 | 开发者本机预览 | `http://127.0.0.1:5173`（仅 `npm run dev` 的 Vite 本地开发服务） | 开发机本机回环地址 |
-| 安装包 | 运行 `npm run dist:mac` / `dist:win` / `dist:linux` 后分别输出到 `Build/Mac/`、`Build/Windows/`、`Build/Linux/`；当前未建立自动 GitHub Release | `Build/<平台>/` |
+| 安装包 | 运行 `npm run dist:mac` / `dist:win` / `dist:linux` 后分别输出到 `Build/Mac/`、`Build/Windows/`、`Build/Linux/`；每平台只有一个安装包文件（`.dmg` / Setup `.exe` / `.AppImage`），并自动清理 blockmap、更新 yml 等非安装包文件；当前未建立自动 GitHub Release | `Build/<平台>/` |
 
 ## 本机开发
 
@@ -122,7 +122,7 @@ npm run build:shield:linux  # 编译 Linux 辅助进程 → Build/Linux/shield/l
 | --- | --- | --- |
 | macOS 12+ Apple Silicon | 当前产物 arm64 `.dmg`；应用为 ad-hoc 签名、未公证，Gatekeeper 提示时右键「打开」或到隐私与安全性中允许 | 首次使用需在「系统设置 → 隐私与安全性 → 辅助功能」给 `ByteBreezeShield` 授权；静音检测走 CoreAudio |
 | Windows x64 | 无法拦截 `Ctrl+Alt+Del` 等系统安全序列；安装包当前未配置代码签名证书，可能触发 SmartScreen 提示 | 静音检测与开启使用 NAudio / CoreAudio；辅助进程为自包含单文件，无需安装 .NET |
-| Linux x64 | 仅支持 X11；Wayland 或缺少 `xset` 时明确提示并禁用开始。AppImage 如遇 FUSE 问题可安装 `libfuse2` 或使用 `--appimage-extract-and-run`；`.deb` 可 `sudo apt install ./ByteBreeze-1.0.0-amd64.deb` | 需要 `x11-xserver-utils` 提供 `xset`；静音检测按 `pactl` → `wpctl` → `amixer` 回退，不可用时跳过检测不阻塞 |
+| Linux x64 | 仅支持 X11；Wayland 或缺少 `xset` 时明确提示并禁用开始。使用单一 AppImage 安装包，如遇 FUSE 问题可安装 `libfuse2` 或使用 `--appimage-extract-and-run` | 需要 `x11-xserver-utils` 提供 `xset`；静音检测按 `pactl` → `wpctl` → `amixer` 回退，不可用时跳过检测不阻塞 |
 
 当前验证状态：macOS 本机完成类型检查、11 项单元测试、11 个静默端到端场景（覆盖模式互斥、键盘应用内模式、屏幕单击退出、键盘 + 屏幕组合、声音独立播放/停止/15 秒自动停止与异常恢复）；Windows 与 Linux 已构建辅助进程与安装包但**未在对应系统真机运行验收**。真实系统级键盘屏蔽、熄屏与系统静音开关操作需要授予权限后在主屏幕手动验收，详见 [docs/验收标准.md](docs/验收标准.md) 与 [docs/未完成事项.md](docs/未完成事项.md)。
 
@@ -133,11 +133,11 @@ npm run assets:sync
 npm run verify
 npm run test:e2e
 npm run dist:mac   # Build/Mac/ByteBreeze-1.0.0-arm64.dmg + 构建好的 ByteBreeze.app
-npm run dist:win   # Build/Windows/ByteBreeze-Setup-1.0.0-x64.exe + Portable 与 win-unpacked
-npm run dist:linux # Build/Linux/ByteBreeze-1.0.0-x86_64.AppImage + .deb 与 linux-unpacked
+npm run dist:win   # Build/Windows/ByteBreeze-Setup-1.0.0-x64.exe（唯一安装包）+ win-unpacked
+npm run dist:linux # Build/Linux/ByteBreeze-1.0.0-x86_64.AppImage（唯一安装包）+ linux-unpacked
 ```
 
-`dist:*` 会自动同步图标、安装 Electron、把通用应用构建到 `App/Windows-Mac-Linux/dist/`、把对应平台辅助进程构建到 `Build/<平台>/shield/`，再由 electron-builder 把打包好的应用与安装包输出到 `Build/<平台>/`；macOS 由 `App/Mac/after-pack.cjs` 给嵌套的 `ByteBreezeShield.app` 与外层应用做 ad-hoc 签名。完整步骤、回滚与签名说明见 [docs/部署方案.md](docs/部署方案.md)。
+`dist:*` 会自动同步图标、安装 Electron、把通用应用构建到 `App/Windows-Mac-Linux/dist/`、把对应平台辅助进程构建到 `Build/<平台>/shield/`，再由 electron-builder 把打包好的应用与**每平台唯一的安装包**输出到 `Build/<平台>/`：macOS 单个 `.dmg`（带品牌背景、Retina 背景与卷图标）、Windows 单个 NSIS Setup `.exe`（中文欢迎/完成页、品牌侧栏/页眉与程序图标）、Linux 单个 `.AppImage`（内嵌应用图标与桌面项）。`tools/clean-build-output.mjs` 会在打包后移除 blockmap、latest yml 与旧格式安装包；macOS 由 `App/Mac/after-pack.cjs` 给嵌套的 `ByteBreezeShield.app` 与外层应用做 ad-hoc 签名。安装包视觉资源位于 `App/Windows-Mac-Linux/build/`，由 `tools/build-installer-assets.py` 从品牌 logo 生成。完整步骤、回滚与签名说明见 [docs/部署方案.md](docs/部署方案.md)。
 
 ## 文档
 

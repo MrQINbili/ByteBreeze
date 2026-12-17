@@ -22,9 +22,9 @@
     "test": "vitest run",
     "test:e2e": "npm run ensure-electron && npm run build && node ../../tests/e2e.mjs",
     "verify": "npm run typecheck && npm test && npm run build",
-    "dist:mac": "electron-builder --mac dmg --arm64 -c.directories.output=../../Build/Mac --publish never",
-    "dist:win": "electron-builder --win nsis portable --x64 -c.directories.output=../../Build/Windows --publish never",
-    "dist:linux": "electron-builder --linux AppImage deb --x64 -c.directories.output=../../Build/Linux --publish never"
+    "dist:mac": "electron-builder --mac dmg --arm64 -c.directories.output=../../Build/Mac --publish never && node ../../tools/clean-build-output.mjs Mac",
+    "dist:win": "electron-builder --win nsis --x64 -c.directories.output=../../Build/Windows --publish never && node ../../tools/clean-build-output.mjs Windows",
+    "dist:linux": "electron-builder --linux AppImage --x64 -c.directories.output=../../Build/Linux --publish never && node ../../tools/clean-build-output.mjs Linux"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -96,19 +96,23 @@
     "dmg": {
       "title": "ByteBreeze ${version}",
       "artifactName": "ByteBreeze-${version}-${arch}.${ext}",
+      "background": "build/background.png",
+      "icon": "build/icon.icns",
+      "iconSize": 96,
+      "iconTextSize": 13,
       "window": {
-        "width": 560,
-        "height": 380
+        "width": 660,
+        "height": 420
       },
       "contents": [
         {
-          "x": 150,
-          "y": 190,
+          "x": 176,
+          "y": 224,
           "type": "file"
         },
         {
-          "x": 410,
-          "y": 190,
+          "x": 484,
+          "y": 224,
           "type": "link",
           "path": "/Applications"
         }
@@ -118,12 +122,6 @@
       "target": [
         {
           "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "portable",
           "arch": [
             "x64"
           ]
@@ -149,35 +147,21 @@
       "createStartMenuShortcut": true,
       "shortcutName": "ByteBreeze",
       "artifactName": "ByteBreeze-Setup-${version}-${arch}.${ext}",
-      "deleteAppDataOnUninstall": false
-    },
-    "portable": {
-      "artifactName": "ByteBreeze-Portable-${version}-${arch}.${ext}"
-    },
-    "deb": {
-      "depends": [
-        "libgtk-3-0",
-        "libnotify4",
-        "libnss3",
-        "libxss1",
-        "libxtst6",
-        "xdg-utils",
-        "libatspi2.0-0",
-        "libuuid1",
-        "libsecret-1-0",
-        "x11-xserver-utils"
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeader": "build/installerHeader.bmp",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/uninstallerSidebar.bmp",
+      "include": "build/installer.nsh",
+      "installerLanguages": [
+        "zh_CN"
       ]
     },
     "linux": {
       "target": [
         {
           "target": "AppImage",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "deb",
           "arch": [
             "x64"
           ]
@@ -188,8 +172,8 @@
       "executableName": "bytebreeze",
       "syncDesktopName": true,
       "maintainer": "ByteBreeze",
-      "synopsis": "Speaker care utility with focus mode",
-      "description": "Play an automatic low-frequency speaker cleaning cycle with keyboard focus protection and screen control.",
+      "synopsis": "桌面清洁护理工具：键盘、屏幕与声音清洁",
+      "description": "桌面清洁护理工具，支持键盘清洁、屏幕清洁、键盘与屏幕组合清洁，以及独立的声音清洁。",
       "artifactName": "ByteBreeze-${version}-${arch}.${ext}",
       "extraResources": [
         {
