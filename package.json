@@ -1,0 +1,207 @@
+{
+  "name": "bytebreeze",
+  "productName": "ByteBreeze",
+  "desktopName": "bytebreeze",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ByteBreeze 扬声器清洁桌面应用",
+  "author": "ByteBreeze",
+  "license": "CC-BY-NC-ND-4.0",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "dev": "node tools/dev.mjs",
+    "ensure-electron": "node tools/ensure-electron.mjs",
+    "assets:sync": "node tools/sync-assets.mjs",
+    "assets:check": "node tools/sync-assets.mjs --check",
+    "assets:build": "python3 tools/build-icons.py",
+    "build": "npm run build:main && npm run build:renderer",
+    "build:main": "tsc -p tsconfig.node.json",
+    "build:renderer": "vite build",
+    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "test": "vitest run",
+    "test:e2e": "npm run ensure-electron && npm run build && node tests/e2e.mjs",
+    "verify": "npm run assets:check && npm run typecheck && npm test && npm run build",
+    "build:shield:mac": "node tools/build-macos-shield.mjs",
+    "build:shield:win": "node tools/build-dotnet-shield.mjs win32 win-x64",
+    "build:shield:linux": "node tools/build-dotnet-shield.mjs linux linux-x64",
+    "dist:mac": "npm run assets:sync && npm run ensure-electron && npm run build && npm run build:shield:mac && electron-builder --mac dmg --arm64 --publish never",
+    "dist:win": "npm run assets:sync && npm run ensure-electron && npm run build && npm run build:shield:win && electron-builder --win nsis portable --x64 --publish never",
+    "dist:linux": "npm run assets:sync && npm run ensure-electron && npm run build && npm run build:shield:linux && electron-builder --linux AppImage deb --x64 --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "com.bytebreeze.app",
+    "productName": "ByteBreeze",
+    "afterPack": "tools/after-pack.cjs",
+    "electronDownload": {
+      "cache": ".cache/electron"
+    },
+    "asar": true,
+    "compression": "normal",
+    "npmRebuild": false,
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "zh-CN",
+      "en-US"
+    ],
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.icns",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "minimumSystemVersion": "12.0",
+      "artifactName": "ByteBreeze-${version}-${arch}.${ext}",
+      "extendInfo": {
+        "NSAccessibilityUsageDescription": "ByteBreeze 需要辅助功能权限，在清洁期间屏蔽键盘输入并识别退出快捷键。",
+        "NSAppleEventsUsageDescription": "ByteBreeze 使用系统工具关闭和唤醒显示器。",
+        "NSHumanReadableCopyright": "Copyright © 2026 ByteBreeze"
+      },
+      "extraResources": [
+        {
+          "from": "resources/shield/darwin",
+          "to": "shield/darwin",
+          "filter": [
+            "**/*"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "ByteBreeze ${version}",
+      "artifactName": "ByteBreeze-${version}-${arch}.${ext}",
+      "window": {
+        "width": 560,
+        "height": 380
+      },
+      "contents": [
+        {
+          "x": 150,
+          "y": 190,
+          "type": "file"
+        },
+        {
+          "x": 410,
+          "y": 190,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "ByteBreeze-${version}-${arch}.${ext}",
+      "extraResources": [
+        {
+          "from": "resources/shield/win32",
+          "to": "shield/win32",
+          "filter": [
+            "**/*"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ByteBreeze",
+      "artifactName": "ByteBreeze-Setup-${version}-${arch}.${ext}",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "ByteBreeze-Portable-${version}-${arch}.${ext}"
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "x11-xserver-utils"
+      ]
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icons",
+      "category": "Utility",
+      "executableName": "bytebreeze",
+      "syncDesktopName": true,
+      "maintainer": "ByteBreeze",
+      "synopsis": "Speaker care utility with focus mode",
+      "description": "Play an automatic low-frequency speaker cleaning cycle with keyboard focus protection and screen control.",
+      "artifactName": "ByteBreeze-${version}-${arch}.${ext}",
+      "extraResources": [
+        {
+          "from": "resources/shield/linux",
+          "to": "shield/linux",
+          "filter": [
+            "**/*"
+          ]
+        }
+      ]
+    }
+  }
+}

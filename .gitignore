@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+.cache/
+.tmp/
+test-results/
+dist/
+release/
+resources/shield/
+native/**/bin/
+native/**/obj/
+*.log

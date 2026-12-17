@@ -1,0 +1,35 @@
+# ByteBreeze 授权声明
+
+ByteBreeze 及其原创源代码、构建脚本、界面设计、图标和文档采用：
+
+**Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International**
+
+**知识共享 署名—非商业性使用—禁止演绎 4.0 国际（CC BY-NC-ND 4.0）**
+
+版权所有 (c) 2026 ByteBreeze。
+
+官方许可摘要：https://creativecommons.org/licenses/by-nc-nd/4.0/
+
+官方法律文本（简体中文）：https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.zh-hans
+
+## 明确禁止
+
+- **不允许盈利或商业使用**：不得出售、出租、付费分发、付费安装、以广告或订阅变现、与付费服务捆绑，也不得通过使用本作品获取任何直接或间接的商业利益。即使公开源代码或声明来源，也不得用于盈利或商业目的。
+- **不允许修改代码**：不得修改、改编、翻译源代码，不得对代码进行再创作，不得制作衍生作品，也不得分发、发布、销售或部署修改后的版本。
+- 不得移除或改写作者署名、版权声明和本许可声明，不得附加额外法律或技术限制来限制他人依本许可享有的权利。
+
+## 允许的非商业使用
+
+在遵守本许可全部条款的前提下，任何人均可为非商业目的安装、运行、复制及原样分享本作品，但必须：
+
+- 保留作者署名、版权声明和本许可声明或完整链接；
+- 不将本作品用于任何商业或盈利目的；
+- 不修改、改编或发布衍生版本。
+
+## 其他说明
+
+- 本许可不是 OSI 认可的开源软件许可证，而是一种非商业、禁止演绎的源可见许可。
+- Electron、React、NAudio 等第三方组件仍分别适用其自身许可证；本许可仅针对 ByteBreeze 的原创部分，不改变第三方组件的授权条件。
+- 本文件为便于阅读的中文摘要；本作品的授权以 CC BY-NC-ND 4.0 官方法律文本为准。
+
+CC BY-NC-ND 4.0 legal summary: You may copy and redistribute the material in any medium or format for non-commercial purposes only, with attribution, and you may not distribute modified material. No commercial use is permitted. Commercial use and modifications are not authorized under this license.
