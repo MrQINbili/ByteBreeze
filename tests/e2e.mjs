@@ -1,9 +1,12 @@
-import { _electron as electron } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const root = process.cwd()
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const projectDir = path.join(root, 'App', 'Windows-Mac-Linux')
+const { _electron: electron } = createRequire(path.join(projectDir, 'package.json'))('playwright-core')
 const tmp = path.join(root, '.tmp', 'e2e')
 const results = path.join(root, 'test-results')
 const userData = path.join(tmp, 'userdata')
@@ -58,8 +61,8 @@ writeFileSync(audioStatePath, JSON.stringify({ available: true, muted: true, sup
 const env = { ...process.env }
 delete env.ELECTRON_RUN_AS_NODE
 const app = await electron.launch({
-  args: ['--no-sandbox', '--disable-gpu', '--mute-audio', '.'],
-  cwd: root,
+  args: ['--no-sandbox', '--disable-gpu', '--mute-audio', projectDir],
+  cwd: projectDir,
   env: {
     ...env,
     BYTEBREEZE_USER_DATA_DIR: userData,
@@ -208,12 +211,13 @@ assert.match(customHint, /左 Ctrl/)
 assert.match(customHint, /K/)
 assert.match(customHint, /2 秒即可退出清洁/)
 sendControl({ action: 'partial' })
-await customOverlay.waitForSelector('.overlay-root[data-visible="true"]')
+await delay(220)
+assert.equal(await customOverlay.locator('.overlay-root').getAttribute('data-visible'), 'false')
 assert.equal(await customOverlay.locator('.overlay-root').getAttribute('data-full-held'), 'false')
-assert.equal(await customOverlay.locator('.hold-readout__number').innerText(), '2.0')
-assert.equal(await customOverlay.locator('.overlay-root').getAttribute('data-remaining'), '2.0')
+assert.equal(await customOverlay.evaluate(() => getComputedStyle(document.querySelector('.overlay-hint')).opacity), '1')
+assert.equal(await customOverlay.evaluate(() => getComputedStyle(document.querySelector('.overlay-detail')).opacity), '0')
 sendControl({ action: 'pressAll' })
-await customOverlay.waitForSelector('.overlay-root[data-full-held="true"]')
+await customOverlay.waitForSelector('.overlay-root[data-full-held="true"][data-visible="true"]')
 await waitLog((events) => events.some((entry) => entry.type === 'unlocked'), 'custom combo unlock', 5000)
 await expectRestored()
 await page.waitForSelector('.toast--success')
@@ -268,22 +272,42 @@ assert.match(hintText, /2 秒即可退出清洁/)
 await delay(220)
 await overlay.screenshot({ path: path.join(results, '05-lock-hint.png') })
 sendControl({ action: 'partial' })
-await overlay.waitForSelector('.overlay-root[data-visible="true"]')
-await overlay.waitForFunction(() => document.querySelector('.overlay-root')?.getAttribute('data-full-held') === 'false')
 await delay(220)
-assert.equal(await overlay.locator('.hold-readout__number').innerText(), '2.0')
+assert.equal(await overlay.locator('.overlay-root').getAttribute('data-visible'), 'false')
+assert.equal(await overlay.locator('.overlay-root').getAttribute('data-full-held'), 'false')
+assert.equal(await overlay.evaluate(() => getComputedStyle(document.querySelector('.overlay-hint')).opacity), '1')
+assert.equal(await overlay.evaluate(() => getComputedStyle(document.querySelector('.overlay-detail')).opacity), '0')
 await overlay.screenshot({ path: path.join(results, '06-lock-partial.png') })
 sendControl({ action: 'pressAll' })
-await overlay.waitForSelector('.overlay-root[data-full-held="true"]')
+await overlay.waitForSelector('.overlay-root[data-full-held="true"][data-visible="true"]')
+await delay(520)
+const reveal = await overlay.evaluate(() => {
+  const hint = document.querySelector('.overlay-hint')
+  const detail = document.querySelector('.overlay-detail')
+  return {
+    hintOpacity: getComputedStyle(hint).opacity,
+    detailOpacity: getComputedStyle(detail).opacity,
+    detailMotion: getComputedStyle(detail).transitionDuration,
+    detailFilter: getComputedStyle(detail).filter
+  }
+})
+assert.equal(reveal.hintOpacity, '0')
+assert.equal(reveal.detailOpacity, '1')
+assert.notEqual(reveal.detailMotion, '0s')
+assert.equal(reveal.detailFilter, 'blur(0px)')
 await delay(700)
-const midRemaining = Number(await overlay.locator('.overlay-root').getAttribute('data-remaining'))
+const countdown = await overlay.evaluate(() => {
+  const root = document.querySelector('.overlay-root')
+  return { remaining: root?.getAttribute('data-remaining'), number: document.querySelector('.hold-readout__number')?.textContent }
+})
+const midRemaining = Number(countdown.remaining)
 assert.ok(midRemaining > 0.3 && midRemaining < 2, `expected countdown between 0.3 and 2, got ${midRemaining}`)
-assert.equal(await overlay.locator('.hold-readout__number').innerText(), midRemaining.toFixed(1))
+assert.equal(countdown.number, countdown.remaining)
 await overlay.screenshot({ path: path.join(results, '07-lock-countdown.png') })
 sendControl({ action: 'release' })
 await overlay.waitForFunction(() => document.querySelector('.overlay-root')?.getAttribute('data-visible') === 'false')
 await overlay.waitForFunction(() => document.querySelector('.overlay-root')?.getAttribute('data-remaining') === '2.0')
-await delay(350)
+await delay(420)
 assert.equal(await overlay.evaluate(() => getComputedStyle(document.querySelector('.overlay-hint')).opacity), '1')
 assert.equal(await overlay.evaluate(() => getComputedStyle(document.querySelector('.overlay-detail')).opacity), '0')
 assert.equal(await page.locator('.app-shell').getAttribute('data-session-phase'), 'active')
@@ -314,9 +338,11 @@ const autoStarted = Date.now()
 await waitLog((events) => events.some((entry) => entry.type === 'sleep'), 'auto-stop session display off')
 await waitAudio('playing')
 sendControl({ action: 'partial' })
-await autoOverlay.waitForSelector('.overlay-root[data-visible="true"]')
+await delay(220)
+assert.equal(await autoOverlay.locator('.overlay-root').getAttribute('data-visible'), 'false')
+assert.equal(await autoOverlay.evaluate(() => getComputedStyle(document.querySelector('.overlay-hint')).opacity), '1')
 sendControl({ action: 'release' })
-await autoOverlay.waitForFunction(() => document.querySelector('.overlay-root')?.getAttribute('data-visible') === 'false')
+await delay(120)
 await waitPhase('idle', 19000)
 const autoElapsed = Date.now() - autoStarted
 assert.ok(autoElapsed >= 14400 && autoElapsed < 18500, `auto-stop should occur around 15s, got ${autoElapsed}ms`)

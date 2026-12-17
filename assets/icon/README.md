@@ -1,6 +1,6 @@
 # assets/icon
 
-当前 ByteBreeze 的功能图标是项目自制的 React SVG 组件，统一维护在 [`src/renderer/components/Icon.tsx`](../../src/renderer/components/Icon.tsx)，没有独立的图标字体或第三方图标库。
+当前 ByteBreeze 的功能图标是项目自制的 React SVG 组件，统一维护在 [`App/Windows-Mac-Linux/renderer/components/Icon.tsx`](../../App/Windows-Mac-Linux/renderer/components/Icon.tsx)，没有独立的图标字体或第三方图标库。
 
 现有图标包括：`wave`、`keyboard`、`clock`、`arrowRight`、`shield`、`check`、`close`、`minimize`、`warning`、`headphones`、`volume`、`lock`、`spinner`。它们采用统一的 24 × 24 视图框、圆头描边和 `currentColor`，颜色由所在区域的语义 token 控制。
 

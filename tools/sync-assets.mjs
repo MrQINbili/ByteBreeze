@@ -6,17 +6,17 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const checkOnly = process.argv.includes('--check')
 const sourceLogo = path.join(root, 'assets', 'logo')
-const targetLogo = path.join(root, 'build')
+const targetLogo = path.join(root, 'App', 'Windows-Mac-Linux', 'build')
 
 const pairs = [
-  ['assets/logo/icon.png', 'build/icon.png'],
-  ['assets/logo/icon.ico', 'build/icon.ico'],
-  ['assets/logo/icon.icns', 'build/icon.icns']
+  ['assets/logo/icon.png', 'App/Windows-Mac-Linux/build/icon.png'],
+  ['assets/logo/icon.ico', 'App/Windows-Mac-Linux/build/icon.ico'],
+  ['assets/logo/icon.icns', 'App/Windows-Mac-Linux/build/icon.icns']
 ]
 
 if (existsSync(path.join(sourceLogo, 'icons'))) {
   for (const name of readdirSync(path.join(sourceLogo, 'icons')).sort()) {
-    if (name.endsWith('.png')) pairs.push([`assets/logo/icons/${name}`, `build/icons/${name}`])
+    if (name.endsWith('.png')) pairs.push([`assets/logo/icons/${name}`, `App/Windows-Mac-Linux/build/icons/${name}`])
   }
 }
 
@@ -30,10 +30,10 @@ if (checkOnly) {
     if (!existsSync(target)) { console.error(`MISSING ${to}`); failed = true; continue }
     if (hash(source) !== hash(target)) { console.error(`DRIFT ${to}`); failed = true }
   }
-  const expectedIcons = new Set(pairs.filter(([, to]) => to.startsWith('build/icons/')).map(([, to]) => path.basename(to)))
+  const expectedIcons = new Set(pairs.filter(([, to]) => to.includes('/build/icons/')).map(([, to]) => path.basename(to)))
   if (existsSync(path.join(targetLogo, 'icons'))) {
     for (const name of readdirSync(path.join(targetLogo, 'icons'))) {
-      if (!expectedIcons.has(name)) { console.error(`EXTRA build/icons/${name}`); failed = true }
+      if (!expectedIcons.has(name)) { console.error(`EXTRA App/Windows-Mac-Linux/build/icons/${name}`); failed = true }
     }
   }
   if (failed) {
@@ -52,5 +52,5 @@ if (checkOnly) {
     copyFileSync(source, target)
     chmodSync(target, 0o644)
   }
-  console.log(`Synced ${pairs.length} asset files from assets/logo to build/.`)
+  console.log(`Synced ${pairs.length} asset files from assets/logo to App/Windows-Mac-Linux/build/.`)
 }

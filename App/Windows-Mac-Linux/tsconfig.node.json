@@ -9,7 +9,7 @@
     "types": [
       "node"
     ],
-    "rootDir": "src",
+    "rootDir": ".",
     "outDir": "dist",
     "strict": true,
     "esModuleInterop": true,
@@ -20,8 +20,8 @@
     "removeComments": true
   },
   "include": [
-    "src/main/**/*.ts",
-    "src/preload/**/*.ts",
-    "src/shared/**/*.ts"
+    "main/**/*.ts",
+    "preload/**/*.ts",
+    "shared/**/*.ts"
   ]
 }

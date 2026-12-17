@@ -2,8 +2,8 @@
 
 ## 角色
 
-- 项目维护者与 AI 协作者：在 ByteBreeze 仓库内完成代码、原生辅助进程、测试、文档与发布工作。
-- 技术范围：Electron 桌面壳、React + TypeScript + Vite 界面、Swift / C# 原生辅助进程、electron-builder 三平台打包。
+- 项目维护者与 AI 协作者：在 ByteBreeze 仓库内完成通用桌面应用、三平台原生辅助进程、测试、文档与发布工作。
+- 技术范围：`App/Windows-Mac-Linux/` 中的 Electron 主进程 + React/TypeScript/Vite 通用应用；`App/Mac/` 中的 Swift 辅助进程；`App/Windows/`、`App/Linux/` 中的 C# / .NET 10 辅助进程；electron-builder 三平台打包。
 - 目标：保持行为可靠、恢复安全、界面克制、文档与事实一致；不把项目扩展成带账号、云端或遥测的平台。
 
 ## 环境
@@ -11,44 +11,45 @@
 - 本机开发：macOS 27.3.0 Apple Silicon；命令形式统一为 bash。当前验证环境 Node 26.13.0、npm 11.20.0、Electron 45.8.1、.NET SDK 10.0.405（项目 `.cache/dotnet` 或 PATH）。
 - 目标平台：macOS 12+ Apple Silicon（arm64 `.dmg`）；Windows x64（NSIS 安装器 + 便携版）；Linux x64 X11（AppImage + `.deb`，依赖 `x11-xserver-utils`）。
 - 线上服务器：无。纯本地桌面应用，没有域名、端口、数据库或远程后端；不对外监听。
-- 技能约定：用户桌面的通用 `AGENTS.template.md` 位于仓库外，不得修改；本文件是按 `project-structure-setup` 与项目实际维护的版本。
+- 技能约定：用户桌面的通用 `AGENTS.template.md` 位于仓库外，不得修改；本文件按 `project-structure-setup` 与项目实际维护。
 
 ## 红线（必须先问或明确禁止）
 
-1. 不擅自执行 git commit、push、创建远端或发布 GitHub Release；只有用户明确要求时才操作（本次用户已要求同步 GitHub 简介与 README）。
-2. 不读取、不提交密钥、`.env`、证书、账号令牌、用户 `settings.json` 或测试截图外的个人数据；不把 `.env` 示例写成真实值。
-3. 不提交 `.cache/`、`.tmp/`、`dist/`、`release/`、`test-results/`、`node_modules/`、`resources/shield/`、原生构建中间产物和 `*.log`。
+1. 不擅自执行 git commit、push、创建远端或发布 GitHub Release；只有用户明确要求时才操作。
+2. 不读取、不提交密钥、`.env`、证书、账号令牌、用户 `settings.json` 或非项目数据；示例只写键名和假值。
+3. 不提交生成物和本机依赖：`App/Windows-Mac-Linux/node_modules/`、`App/Windows-Mac-Linux/.cache/`、根目录 `.cache/`、`.tmp/`、`test-results/`、`App/Windows-Mac-Linux/dist/`、`App/Windows-Mac-Linux/release/`、`App/dist/`、`Build/Mac/`、`Build/Windows/`、`Build/Linux/`、`**/bin/`、`**/obj/`、`*.log`；这些均已列入 `.gitignore`。
 4. 不修改根目录 `LICENSE` 的授权核心：CC BY-NC-ND 4.0，禁止盈利/商业使用、禁止修改与衍生版本；不得改回 MIT 或加入商业授权例外。
-5. 不删除或覆盖用户已有代码、设置、截图与文档；不擅自重写外部模板或用户未要求改动的系统文件。
+5. 不删除或覆盖用户已有源码、设置、文档；不擅自重写外部模板或用户未要求改动的系统文件。
 6. 不破坏 Electron 安全边界：渲染进程保持 `contextIsolation: true`、`sandbox: true`、`nodeIntegration: false`；系统能力只走 preload 白名单 IPC；禁止新窗口与 webview。
 7. 不修改自动化测试的静默规则：测试必须保持 `SilentAudioEngine`、`--mute-audio`、桩音频状态，不得发出声音，不得调用真实取消静音。
 8. 不伪造平台实测、签名或公证结果；未在真机验证的内容必须明确标为未验证。
 9. 不臆造端口、域名、账号、云厂商、预算、排期和验收人；未知项标「待确认：需要确认……」。
+10. 不把平台专属项目放回仓库根目录或通用项目目录：平台项目统一放 `App/Mac/`、`App/Windows/`、`App/Linux/`；通用项目只放 `App/Windows-Mac-Linux/`；所有构建好的项目和安装包统一放 `Build/<平台>/`。
 
 ## 目录约定
 
 | 路径 | 内容 | 改动注意 |
 | --- | --- | --- |
-| `assets/` | 公共资源母版：logo、字体、图标、公用插画；`assets/logo/logo.svg` 是品牌矢量母版 | **只改母版**；图标副本用 `npm run assets:sync` 同步到 `build/`，用 `npm run assets:check` 校验；不得手改 `build/` 副本；不放构建产物、凭证或平台专属营销图 |
-| `src/renderer/` | React 主界面、静音弹窗、快捷键设置、锁定覆盖层、Web Audio 音频、样式 token | 颜色/间距/字号/圆角/动效只用 `src/renderer/styles/tokens.css`；界面不出现机制说明；保留原生可访问语义 |
-| `src/main/` | Electron 主进程、会话状态机、设置存储、辅助进程管理、覆盖层窗口、IPC | 会话状态只在主进程维护；辅助进程就绪前不得开始音频或关闭屏幕；异常必须 fail-safe 恢复 |
-| `src/preload/` | `contextBridge` 白名单 API | 不暴露任意 IPC、路径或 shell；主进程必须校验调用来源与入参 |
-| `src/shared/` | 设置、token、常量、协议解析与音频配方等共享纯逻辑 | 改协议常量时同步更新单元测试与 `docs/接口清单.md` |
-| `native/macos/` | Swift `CGEventTap`、CoreGraphics 鼠标隐藏、显示器控制、CoreAudio 检查 | 必须保持父进程 stdin EOF 自动退出、光标恢复与解锁后被动存活 |
-| `native/dotnet/KeyboardShield/` | Windows `WH_KEYBOARD_LL` + NAudio；Linux X11 抓取 + `xset` + 音量工具回退 | 修改平台 API 后在对应系统编译；不能宣称未实测的真机结果 |
-| `tools/` | Electron 安装、开发启动、资源同步/打包、原生辅助进程编译、打包签名 hook | 脚本不写注释；更新 `tools/README.md`；迁移脚本时同步 `package.json` 与 CI |
-| `tests/` | Vitest 单元测试、静默端到端测试、模拟辅助进程 | 端到端始终使用 `BYTEBREEZE_TEST_AUDIO_SILENT=1`、`--mute-audio` 与桩辅助进程 |
+| `App/Windows-Mac-Linux/` | 三平台通用的 React/Electron 项目源码、`tsconfig.*.json`、`vite.config.mts`、`vitest.config.mts` | 通用代码只维护这一份；构建输出到 `App/Windows-Mac-Linux/dist/`（不进 git） |
+| `App/Windows-Mac-Linux/package.json`、`package-lock.json`、`node_modules/` | Node/Electron 项目清单、依赖锁定与本机安装的依赖组件 | `npm run setup` 在该目录安装依赖；`node_modules/` 不进 git；根目录 `package.json` 只做命令转发 |
+| `App/Windows-Mac-Linux/main/`、`preload/`、`renderer/`、`shared/` | 主进程与会话状态机、preload 白名单、React 界面与覆盖层、共享契约 | 会话状态只在主进程维护；界面颜色/间距/字号/圆角/动效只用 `App/Windows-Mac-Linux/renderer/styles/tokens.css`；不破坏 sandbox 与 contextIsolation |
+| `App/Windows-Mac-Linux/build/` | 由 `assets/logo/` 同步到 electron-builder 的图标副本 | 不手工改；由 `npm run assets:sync` 生成并通过 `assets:check` |
+| `App/Mac/` | `KeyboardShield.swift`、`build.mjs`、`after-pack.cjs` | 输出 `Build/Mac/shield/darwin/ByteBreezeShield.app`；保持 stdin EOF 退出与光标恢复 |
+| `App/Windows/` | `KeyboardShield/` C# 项目（低层键盘钩子 + NAudio）与 `build.mjs` | 输出 `Build/Windows/shield/win32/ByteBreezeShield.exe`；修改后编译并如实标注真机验收状态 |
+| `App/Linux/` | `KeyboardShield/` C# 项目（X11 抓取 + `xset` + 音量工具回退）与 `build.mjs` | 输出 `Build/Linux/shield/linux/ByteBreezeShield`；仅支持 X11，Wayland 明确失败 |
+| `Build/` | 根目录构建产物文件夹；`Build/README.md` 说明输出约定，`Build/Mac/`、`Build/Windows/`、`Build/Linux/` 为平台输出 | 平台输出目录不提交 git、验收后可删除；`Build/README.md` 纳入 git；各目录分开放对应平台构建好的项目和安装包 |
+| `assets/` | 公共资源母版：logo、字体、图标、公用插画；`assets/logo/logo.svg` 是品牌矢量母版 | **只改母版**；用 `npm run assets:sync` 同步到 `App/Windows-Mac-Linux/build/`，用 `npm run assets:check` 校验；不放构建产物、凭证 |
+| `tools/` | 通用仓库工具：Electron 安装、开发启动、资源同步、图标打包 | 脚本不写注释；平台专属构建脚本放 `App/Mac/`、`App/Windows/`、`App/Linux/` |
+| `tests/` | Vitest 单元测试、静默 Electron 端到端测试、模拟辅助进程 | 端到端始终使用 `BYTEBREEZE_TEST_AUDIO_SILENT=1`、`--mute-audio` 与桩辅助进程，截图输出 `test-results/` |
 | `docs/` | 产品、功能、非功能、接口、数据模型、部署、本机开发、验收、未完成事项文档 | 文档开头保留三行说明；行为/命令变化时同提交更新 |
 | `plan/` | 里程碑 `里程碑.md`（M1–M4） | 不编造日期；完成项写回状态与验收证据 |
-| `build/` | 已由 `assets/logo/` 同步的多平台图标副本 | 不手工改；由 `npm run assets:sync` 生成并通过 `assets:check` |
-| `release/` | electron-builder 安装包输出与校验值 | 不提交到 git；交付前核对校验摘要 |
-| `LICENSE` | 项目授权声明（CC BY-NC-ND 4.0） | 不得移除或改为商业友好许可；分发包须保留声明 |
-| `.github/workflows/release.yml` | 三平台原生 runner 构建与产物上传 | 修改后校验 YAML 语法；macOS 嵌套辅助进程签名由 `tools/after-pack.cjs` 处理 |
+| `.github/workflows/release.yml` | 三平台原生 runner 构建与产物上传 | 修改后校验 YAML 语法；上传路径为 `Build/<平台>/` |
+| `LICENSE`、`README.md`、`package.json` | 授权、仓库首页、根目录命令转发入口 | 根目录 `package.json` 只转发到 `App/Windows-Mac-Linux/`；不把平台专属工程放回根目录 |
 
 ## 提交约定
 
-- 使用 Conventional Commits + 中文描述，例如 `feat: 完成三平台安装包构建`、`docs: 按项目结构规范整理文档`、`refactor: 将脚本迁移到 tools 目录`。
-- 一次提交只做一件事；提交前检查 `git status` 与 `git diff`，禁止把生成物、缓存、测试结果、密钥或本机绝对路径带进提交。
+- 使用 Conventional Commits + 中文描述，例如 `feat: 优化锁定界面倒计时过渡`、`refactor: 按平台整合 App 与 Build 目录`、`docs: 同步目录结构与行为说明`。
+- 一次提交只做一件事；提交前检查 `git status --ignored` 与 `git diff`，确认没有生成物、缓存、测试截图、密钥或本机绝对路径。
 - 不重写已有提交历史；不擅自推送分支或发布 Release，除非用户明确要求。
 
 ## 验证要求
@@ -60,17 +61,18 @@ npm run assets:check
 npm run verify
 ```
 
-- 界面、状态机、快捷键、辅助进程或测试改动另跑 `npm run test:e2e`；测试全程静默，截图写入 `test-results/`，不要用真实取消静音替代测试。
-- 原生辅助进程改动后运行对应编译命令：`npm run build:shield:mac`、`npm run build:shield:win` 或 `npm run build:shield:linux`；本地可运行的平台至少验证启动、就绪、父进程退出清理。
-- 打包改动后运行对应 `npm run dist:mac` / `dist:win` / `dist:linux`，核对产物存在、结构、校验值与已打包应用冒烟；其他平台未真机验收时如实写明。
+- 界面、状态机、快捷键、辅助进程或测试改动另跑 `npm run test:e2e`；测试全程静默，验收后清理截图。
+- macOS 平台改动后运行 `npm run build:shield:mac`，验证 `Build/Mac/shield/darwin/ByteBreezeShield.app` 签名与启动/退出清理。
+- Windows/Linux 平台改动后运行 `npm run build:shield:win` / `npm run build:shield:linux`；当前只承诺交叉编译，未在对应真机验收时如实标注。
+- 打包改动后运行对应 `npm run dist:mac` / `dist:win` / `dist:linux`，产物分别输出到 `Build/Mac/`、`Build/Windows/`、`Build/Linux/`，同时包含构建好的项目与安装包；核对产物、辅助进程资源、ASAR 入口与签名。
 - 资源或图标改动后运行 `npm run assets:sync && npm run assets:check`，不得绕过漂移校验。
 
 ## 产品行为契约
 
 1. 清洁会话是单一真相源，只在主进程维护状态机：`idle → preparing → active → finishing → idle`；渲染进程只展示主进程状态。
 2. 清洁期间与结束后必须保持：就绪前不开始音频/熄屏；15 秒由主进程自动停止；停止音频后再唤醒、解除键盘、恢复鼠标、关闭覆盖层并恢复主窗口。
-3. 默认退出快捷键为左 Shift + 右 Shift 同时持续按压 2000 毫秒；自定义快捷键支持 1–3 个不重复白名单 token；提前松开重置倒计时并重新熄屏。
-4. 覆盖层纯黑全屏、覆盖所有显示器；未按退出键只显示一行可辨识灰色纯文字快捷键提示，禁止白字、胶囊容器、边框、底色、按键帽或图标；按下后只显示紧凑秒数与进度环；全流程隐藏鼠标（原生 + CSS 双层）。
+3. 默认退出快捷键为左 Shift + 右 Shift 同时持续按压 2000 毫秒；自定义快捷键支持 1–3 个不重复白名单 token；提前松开任意键重置倒计时并重新熄屏。
+4. 覆盖层纯黑全屏、覆盖所有显示器：未按快捷键时只在屏幕中心显示一行灰色纯文字提示，禁止白字、胶囊容器、边框、底色、按键帽或图标。只有当完整快捷键的所有按键同时按住时，才在同一中心位置以细腻、连续的进退场动效把提示淡出并显示紧凑秒数与进度环；只按部分按键保持提示；松开任意键或结束会话时倒计时平滑退场并恢复提示；全流程原生 + CSS 隐藏鼠标。
 5. 三扬声器必须确认音量叠加警示后才可开始；默认推荐双扬声器。
 6. 开始前检查默认输出设备静音状态；静音/不可用弹窗询问，确认后只开启静音开关并重新读取作为静默检测，不得播放任何测试声；暂不开启则禁用开始按钮并显示提示。
 7. 辅助进程异常退出、父进程管道关闭、显示控制失败或应用退出时必须立即结束会话并恢复，不得留下拦截键盘的孤儿进程。

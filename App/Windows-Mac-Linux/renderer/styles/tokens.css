@@ -110,7 +110,12 @@
 
   --duration-fast: 120ms;
   --duration-base: 180ms;
+  --duration-reveal: 420ms;
+  --duration-count: 260ms;
+  --duration-ring: 90ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-leave: cubic-bezier(0.4, 0, 0.2, 1);
 
   --size-icon-sm: 16px;
   --size-icon-md: 20px;
@@ -151,6 +156,8 @@
   --overlay-ring-size: 204px;
   --overlay-ring-width: 5px;
   --overlay-ring-progress-width: 6px;
+  --overlay-motion-offset: 6px;
+  --overlay-motion-blur: 6px;
   --keycap-min-width: 38px;
   --keycap-height: 34px;
 

@@ -28,8 +28,8 @@ export function OverlayApp() {
 
   if (!payload) return <div className="overlay-root" aria-hidden="true" />
 
-  const active = progress.pressed.length > 0
   const fullHeld = payload.shortcut.every((token) => progress.pressed.includes(token))
+  const active = fullHeld
   const holdMs = Math.max(1, payload.holdMs)
   const remainingMs = fullHeld ? Math.max(0, Math.min(holdMs, progress.remainingMs)) : holdMs
   const remainingText = (remainingMs / 1000).toFixed(1)
@@ -43,6 +43,7 @@ export function OverlayApp() {
       className={`overlay-root overlay-root--active${active ? ' is-visible' : ''}`}
       data-visible={active ? 'true' : 'false'}
       data-full-held={fullHeld ? 'true' : 'false'}
+      data-state={active ? 'counting' : 'hint'}
       data-remaining={remainingText}
     >
       <div className="overlay-stage">

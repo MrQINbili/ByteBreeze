@@ -17,16 +17,16 @@ jobs:
         include:
           - os: macos-14
             platform: mac
-            package: npx electron-builder --mac dmg --arm64 --publish never
-            artifact: release/*.dmg
+            package: npm run dist:mac
+            artifact: Build/Mac/*.dmg
           - os: windows-latest
             platform: win
-            package: npx electron-builder --win nsis portable --x64 --publish never
-            artifact: release/*.exe
+            package: npm run dist:win
+            artifact: Build/Windows/*.exe
           - os: ubuntu-22.04
             platform: linux
             package: npm run dist:linux
-            artifact: release/*.AppImage
+            artifact: Build/Linux/*.AppImage
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -34,19 +34,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: App/Windows-Mac-Linux/package-lock.json
       - uses: actions/setup-dotnet@v4
         if: matrix.platform != 'mac'
         with:
           dotnet-version: 10.0.x
-      - run: npm ci --cache .cache/npm
+      - run: npm --prefix App/Windows-Mac-Linux ci --cache App/Windows-Mac-Linux/.cache/npm
       - run: npm run ensure-electron
       - run: npm run verify
-      - run: npm run build:shield:mac
-        if: matrix.platform == 'mac'
-      - run: npm run build:shield:win
-        if: matrix.platform == 'win'
-      - run: npm run build:shield:linux
-        if: matrix.platform == 'linux'
       - run: ${{ matrix.package }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -61,6 +56,6 @@ jobs:
         with:
           name: ByteBreeze-linux
           path: |
-            release/*.AppImage
-            release/*.deb
+            Build/Linux/*.AppImage
+            Build/Linux/*.deb
             if-no-files-found: error

@@ -29,7 +29,7 @@
 .overlay-detail {
   grid-area: 1 / 1;
   pointer-events: none;
-  transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+  will-change: opacity, transform, filter;
 }
 
 .overlay-hint {
@@ -45,12 +45,22 @@
   line-height: var(--line-snug);
   text-align: center;
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out),
+    filter var(--duration-base) var(--ease-out);
 }
 
 .overlay-root.is-visible .overlay-hint {
   opacity: 0;
-  transform: translateY(var(--space-1-5));
+  transform: translateY(calc(var(--overlay-motion-offset) * -1)) scale(0.985);
+  filter: blur(var(--overlay-motion-blur));
+  transition:
+    opacity var(--duration-fast) var(--ease-leave),
+    transform var(--duration-base) var(--ease-leave),
+    filter var(--duration-base) var(--ease-leave);
 }
 
 .overlay-hint__key {
@@ -64,12 +74,22 @@
 
 .overlay-detail {
   opacity: 0;
-  transform: scale(0.97);
+  transform: translateY(var(--overlay-motion-offset)) scale(0.92);
+  filter: blur(var(--overlay-motion-blur));
+  transition:
+    opacity var(--duration-fast) var(--ease-leave),
+    transform var(--duration-base) var(--ease-leave),
+    filter var(--duration-base) var(--ease-leave);
 }
 
 .overlay-root.is-visible .overlay-detail {
   opacity: 1;
-  transform: scale(1);
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+  transition:
+    opacity var(--duration-count) var(--ease-out) var(--duration-fast),
+    transform var(--duration-reveal) var(--ease-enter),
+    filter var(--duration-count) var(--ease-out);
 }
 
 .hold-visual {
@@ -100,7 +120,7 @@
   stroke: var(--color-overlay-ring);
   stroke-width: var(--overlay-ring-progress-width);
   stroke-linecap: round;
-  transition: stroke-dashoffset 70ms linear;
+  transition: stroke-dashoffset var(--duration-ring) linear;
 }
 
 .hold-readout {
@@ -127,6 +147,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .overlay-hint,
+  .overlay-detail {
+    filter: none;
+    transition: opacity var(--duration-fast) linear;
+  }
+  .overlay-root.is-visible .overlay-hint {
+    transform: translateY(0) scale(1);
+  }
+  .overlay-detail {
+    transform: translateY(0) scale(1);
+  }
   .hold-ring__value {
     transition: none;
   }

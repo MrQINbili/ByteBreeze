@@ -1,12 +1,12 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { CLEANING_DURATION_MS, DEFAULT_SHORTCUT, HOLD_DURATION_MS } from '../../src/shared/constants'
-import { buildCleaningSchedule, getMixConfig, MAX_CLEANING_HZ, MIN_CLEANING_HZ } from '../../src/shared/audio-schedule'
-import { parseShieldEvent } from '../../src/shared/protocol'
-import { ALLOWED_SHORTCUT_TOKENS, isAllowedShortcutToken, mergeSettings, validateSettings, validateShortcut, cloneDefaultSettings } from '../../src/shared/shortcut'
-import { shortcutLabel, shortcutText } from '../../src/shared/tokens'
-import { SettingsStore } from '../../src/main/settings-store'
+import { CLEANING_DURATION_MS, DEFAULT_SHORTCUT, HOLD_DURATION_MS } from '../../App/Windows-Mac-Linux/shared/constants'
+import { buildCleaningSchedule, getMixConfig, MAX_CLEANING_HZ, MIN_CLEANING_HZ } from '../../App/Windows-Mac-Linux/shared/audio-schedule'
+import { parseShieldEvent } from '../../App/Windows-Mac-Linux/shared/protocol'
+import { ALLOWED_SHORTCUT_TOKENS, isAllowedShortcutToken, mergeSettings, validateSettings, validateShortcut, cloneDefaultSettings } from '../../App/Windows-Mac-Linux/shared/shortcut'
+import { shortcutLabel, shortcutText } from '../../App/Windows-Mac-Linux/shared/tokens'
+import { SettingsStore } from '../../App/Windows-Mac-Linux/main/settings-store'
 
 describe('settings validation', () => {
   it('uses a two-second hold confirmation and fifteen-second cleaning cycle', () => {

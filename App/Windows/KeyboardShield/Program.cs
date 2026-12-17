@@ -118,13 +118,13 @@ internal static class Program
     {
         if (args.Contains("--audio-check"))
         {
-            Emit(OperatingSystem.IsWindows() ? WindowsAudio.Check() : OperatingSystem.IsLinux() ? LinuxAudio.Check() : new { type = "audio", available = true, muted = false, supported = false });
+            Emit(WindowsAudio.Check());
             return 0;
         }
 
         if (args.Contains("--audio-unmute"))
         {
-            Emit(OperatingSystem.IsWindows() ? WindowsAudio.EnableAndTest() : OperatingSystem.IsLinux() ? LinuxAudio.EnableAndTest() : new { type = "audio-test", ok = false, available = true, muted = false, silent = true, message = "当前系统不支持静默检测" });
+            Emit(WindowsAudio.EnableAndTest());
             return 0;
         }
 
@@ -137,52 +137,20 @@ internal static class Program
         var holdMs = int.TryParse(holdValue, out var parsed) ? Math.Clamp(parsed, 100, 15000) : 3000;
         var check = args.Contains("--check") || args.Contains("--request");
 
-        if (OperatingSystem.IsWindows())
+        if (check)
         {
-            if (check)
-            {
-                Emit(new { type = "permission", granted = true });
-                return 0;
-            }
-            try
-            {
-                return WindowsShield.Run(tokens, holdMs);
-            }
-            catch (Exception error)
-            {
-                Emit(new { type = "error", message = error.Message });
-                return 3;
-            }
+            Emit(new { type = "permission", granted = true });
+            return 0;
         }
-
-        if (OperatingSystem.IsLinux())
+        try
         {
-            if (check)
-            {
-                try
-                {
-                    LinuxShield.Check();
-                    Emit(new { type = "permission", granted = true });
-                }
-                catch (Exception error)
-                {
-                    Emit(new { type = "permission", granted = false, message = error.Message });
-                }
-                return 0;
-            }
-            try
-            {
-                return LinuxShield.Run(tokens, holdMs);
-            }
-            catch (Exception error)
-            {
-                Emit(new { type = "error", message = error.Message });
-                return 3;
-            }
+            return WindowsShield.Run(tokens, holdMs);
         }
-
-        Emit(new { type = "error", message = "当前系统不受支持" });
-        return 2;
+        catch (Exception error)
+        {
+            Emit(new { type = "error", message = error.Message });
+            return 3;
+        }
     }
 }
 

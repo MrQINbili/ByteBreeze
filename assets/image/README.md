@@ -1,6 +1,6 @@
 # assets/image
 
-当前 ByteBreeze 没有独立位图插画或背景图。扬声器选项插图由 [`src/renderer/components/SpeakerIllustration.tsx`](../../src/renderer/components/SpeakerIllustration.tsx) 用内联 SVG 绘制，品牌标记由 [`src/renderer/components/BrandMark.tsx`](../../src/renderer/components/BrandMark.tsx) 绘制；它们的描边、颜色和线宽跟随界面 token 与选中状态。
+当前 ByteBreeze 没有独立位图插画或背景图。扬声器选项插图由 [`App/Windows-Mac-Linux/renderer/components/SpeakerIllustration.tsx`](../../App/Windows-Mac-Linux/renderer/components/SpeakerIllustration.tsx) 用内联 SVG 绘制，品牌标记由 [`App/Windows-Mac-Linux/renderer/components/BrandMark.tsx`](../../App/Windows-Mac-Linux/renderer/components/BrandMark.tsx) 绘制；它们的描边、颜色和线宽跟随界面 token 与选中状态。
 
 公共位图适合放在本目录的情况包括：两款以上界面共用的插画、启动图、背景图或需要反复替换的占位图。某个平台专属的营销截图、应用图标变体和构建产物不放在这里。
 

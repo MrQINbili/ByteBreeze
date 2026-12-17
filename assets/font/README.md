@@ -1,6 +1,6 @@
 # assets/font
 
-当前 ByteBreeze 不随包分发字体文件，界面使用系统字体栈（`src/renderer/styles/tokens.css` 中的 `--font-sans` 与 `--font-number`）：
+当前 ByteBreeze 不随包分发字体文件，界面使用系统字体栈（`App/Windows-Mac-Linux/renderer/styles/tokens.css` 中的 `--font-sans` 与 `--font-number`）：
 
 - 中文与正文：`PingFang SC`、`Microsoft YaHei`、`Noto Sans CJK SC` 等系统字体。
 - 拉丁与数字：`Avenir Next`、`SF Pro Display`、`Segoe UI`、`SF Mono` 等系统字体。
