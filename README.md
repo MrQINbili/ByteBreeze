@@ -28,11 +28,27 @@ ByteBreeze/
 ├── plan/                   # M1–M4 里程碑与验收点
 ├── build/                  # 由 assets/logo 通过 tools/sync-assets.mjs 同步的图标副本
 ├── .github/workflows/      # 三平台原生 runner 构建与产物上传
+├── .gitignore              # 忽略缓存、生成物、依赖、安装包与本地密钥
+├── package.json            # 脚本、依赖、electron-builder 打包配置
+├── package-lock.json       # npm 依赖锁定
+├── tsconfig.node.json      # 主进程、preload、共享代码 TypeScript 配置
+├── tsconfig.renderer.json  # 渲染进程 TypeScript 配置
+├── vite.config.mts         # Vite 渲染构建配置
+├── vitest.config.mts       # Vitest 单元测试配置
+├── AGENTS.md               # 协作红线、目录约定与验证门禁
 ├── LICENSE                 # CC BY-NC-ND 4.0：禁止盈利/商业使用与修改
 └── README.md               # 本文件；详细文档见 docs/README.md
 ```
 
 后续如果要加字体、公共位图或桌面更新器，先在 `assets/` 对应分类补母版和说明，再在 `src/`、`native/` 或 `tools/` 增加实现；不要绕过资源母版直接改 `build/` 副本。
+
+## 目录与产物规矩
+
+- **纳入 git**：`src/`、`native/`、`tools/`、`tests/`、`docs/`、`plan/`、`assets/` 母版、`build/` 中由同步脚本生成的图标副本、根目录配置与文档。
+- **不进 git、随时可以删除**：`node_modules/`、`.cache/`、`.tmp/`、`dist/`、`test-results/`、`resources/`、`release/` 以及 `native/**/bin/`、`native/**/obj/`；这些路径已写入 `.gitignore`。
+- **安装包与验收产物**：`npm run dist:*` 输出到 `release/`，`npm run test:e2e` 截图输出到 `test-results/`；对外交付或验收完成后应清理本地生成物，不把安装包和截图提交进仓库。
+- **敏感内容**：密钥、证书、`.env`、真实用户 `settings.json` 永不进入仓库；示例只写键名和假值。
+- **当前工作区**：已清理全部生成物、依赖与缓存，只保留受版本控制的源码、母版资源与文档；重新开发前按下一节安装依赖即可。
 
 ## 在线环境
 
