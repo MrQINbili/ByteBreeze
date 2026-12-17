@@ -82,9 +82,13 @@ function registerIpc(win: BrowserWindow, settingsStore: SettingsStore, cleaning:
     cleaning.settingsChanged(result.value)
     return { ok: true, settings: result.value }
   })
-  ipcMain.handle(IPC.startSession, async (event): Promise<ActionResult> => {
+  ipcMain.handle(IPC.startSession, async (event, mode: unknown): Promise<ActionResult> => {
     if (!isMainSender(event.sender)) return { ok: false, message: '无效的启动请求' }
-    return cleaning.startSession()
+    return cleaning.startSession(mode)
+  })
+  ipcMain.handle(IPC.sessionStop, async (event): Promise<ActionResult> => {
+    if (!isMainSender(event.sender)) return { ok: false, message: '无效的停止请求' }
+    return cleaning.stopSession()
   })
   ipcMain.handle(IPC.shieldStatus, async (event) => {
     if (!isMainSender(event.sender)) return { available: false, needsPermission: false, message: '无效请求' }
@@ -107,6 +111,9 @@ function registerIpc(win: BrowserWindow, settingsStore: SettingsStore, cleaning:
   })
   ipcMain.on(IPC.overlayReady, (event) => {
     cleaning.onOverlayReady(event.sender.id)
+  })
+  ipcMain.on(IPC.overlayDismiss, (event) => {
+    cleaning.onOverlayDismiss(event.sender.id)
   })
   ipcMain.on(IPC.windowMinimize, (event) => {
     if (isMainSender(event.sender) && !cleaning.isBusy()) win.minimize()

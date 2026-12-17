@@ -13,6 +13,7 @@ export type IconName =
   | 'headphones'
   | 'volume'
   | 'lock'
+  | 'monitor'
   | 'spinner'
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
@@ -85,6 +86,12 @@ export function Icon({ name, size = 'md', className, ...props }: IconProps) {
           <rect x="5" y="10.5" width="14" height="10" rx="3" />
           <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
           <path d="M12 14.5v2" />
+        </>
+      )}
+      {name === 'monitor' && (
+        <>
+          <rect x="3.5" y="4.5" width="17" height="11.5" rx="2.5" />
+          <path d="M9 20h6M12 16v4" />
         </>
       )}
       {name === 'spinner' && <path d="M20 12a8 8 0 1 1-2.3-5.6" />}

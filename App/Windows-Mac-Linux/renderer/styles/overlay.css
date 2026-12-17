@@ -162,3 +162,15 @@
     transition: none;
   }
 }
+
+.overlay-root--screen {
+  cursor: none;
+}
+
+.overlay-screen-hint {
+  color: var(--color-overlay-hint);
+  font-size: var(--font-size-md);
+  font-weight: var(--weight-medium);
+  line-height: var(--line-snug);
+  text-align: center;
+}

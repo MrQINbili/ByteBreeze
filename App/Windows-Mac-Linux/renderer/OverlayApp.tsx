@@ -26,7 +26,28 @@ export function OverlayApp() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!payload || payload.mode !== 'screen') return
+    const dismiss = () => window.bytebreeze.dismissOverlay()
+    window.addEventListener('keydown', dismiss)
+    window.addEventListener('mousedown', dismiss)
+    return () => {
+      window.removeEventListener('keydown', dismiss)
+      window.removeEventListener('mousedown', dismiss)
+    }
+  }, [payload])
+
   if (!payload) return <div className="overlay-root" aria-hidden="true" />
+
+  if (payload.mode === 'screen') {
+    return (
+      <div className="overlay-root overlay-root--active overlay-root--screen is-visible" data-mode="screen" data-visible="true">
+        <div className="overlay-stage">
+          <span className="overlay-screen-hint">按任意键或点击鼠标退出屏幕清洁</span>
+        </div>
+      </div>
+    )
+  }
 
   const fullHeld = payload.shortcut.every((token) => progress.pressed.includes(token))
   const active = fullHeld
@@ -41,6 +62,7 @@ export function OverlayApp() {
   return (
     <div
       className={`overlay-root overlay-root--active${active ? ' is-visible' : ''}`}
+      data-mode={payload.mode}
       data-visible={active ? 'true' : 'false'}
       data-full-held={fullHeld ? 'true' : 'false'}
       data-state={active ? 'counting' : 'hint'}

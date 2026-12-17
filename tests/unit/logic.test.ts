@@ -7,6 +7,7 @@ import { parseShieldEvent } from '../../App/Windows-Mac-Linux/shared/protocol'
 import { ALLOWED_SHORTCUT_TOKENS, isAllowedShortcutToken, mergeSettings, validateSettings, validateShortcut, cloneDefaultSettings } from '../../App/Windows-Mac-Linux/shared/shortcut'
 import { shortcutLabel, shortcutText } from '../../App/Windows-Mac-Linux/shared/tokens'
 import { SettingsStore } from '../../App/Windows-Mac-Linux/main/settings-store'
+import { deriveCleaningMode, parseCleaningMode } from '../../App/Windows-Mac-Linux/shared/cleaning-modes'
 
 describe('settings validation', () => {
   it('uses a two-second hold confirmation and fifteen-second cleaning cycle', () => {
@@ -56,6 +57,21 @@ describe('shortcut labels', () => {
     expect(shortcutLabel('Digit7', 'win32')).toBe('7')
     expect(shortcutLabel('KeyQ', 'linux')).toBe('Q')
     expect(shortcutText(['ShiftLeft', 'ShiftRight'], 'win32')).toBe('左 Shift + 右 Shift')
+  })
+})
+
+describe('cleaning mode rules', () => {
+  it('keeps sound cleaning exclusive and allows keyboard with screen', () => {
+    expect(deriveCleaningMode(['sound'])).toBe('sound')
+    expect(deriveCleaningMode(['keyboard'])).toBe('keyboard')
+    expect(deriveCleaningMode(['screen'])).toBe('screen')
+    expect(deriveCleaningMode(['keyboard', 'screen'])).toBe('keyboard-screen')
+    expect(deriveCleaningMode(['sound', 'keyboard'])).toBeNull()
+    expect(deriveCleaningMode(['sound', 'screen'])).toBeNull()
+    expect(deriveCleaningMode(['sound', 'keyboard', 'screen'])).toBeNull()
+    expect(deriveCleaningMode([])).toBeNull()
+    expect(parseCleaningMode('keyboard-screen')).toBe('keyboard-screen')
+    expect(parseCleaningMode('sound+keyboard')).toBeNull()
   })
 })
 

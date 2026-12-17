@@ -165,7 +165,7 @@ export function SettingsDialog({ open, platform, shortcut, holdMs, durationMs, o
           </button>
         </header>
 
-        <p className="settings-intro">清洁时同时按住这组按键，保持 {holdSeconds} 秒即可退出。</p>
+        <p className="settings-intro">键盘清洁或键盘 + 屏幕清洁时，同时按住这组按键并保持 {holdSeconds} 秒即可退出。</p>
 
         <section className="shortcut-current" aria-label="当前快捷键">
           <span className="field-label">当前组合</span>
@@ -226,7 +226,7 @@ export function SettingsDialog({ open, platform, shortcut, holdMs, durationMs, o
               <dd>{holdSeconds} 秒</dd>
             </div>
             <div>
-              <dt>清洁时长</dt>
+              <dt>声音清洁时长</dt>
               <dd>{durationSeconds} 秒自动停止</dd>
             </div>
           </dl>

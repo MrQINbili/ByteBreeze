@@ -1,9 +1,11 @@
 import type { PlatformName, SpeakerCount, Settings } from './shortcut'
+import type { CleaningMode } from './cleaning-modes'
 
 export type SessionPhase = 'idle' | 'preparing' | 'active' | 'finishing'
 
 export interface SessionSnapshot {
   phase: SessionPhase
+  mode: CleaningMode | null
   speakerCount: SpeakerCount
   shortcut: string[]
   durationMs: number
@@ -106,6 +108,7 @@ export interface BootstrapState {
 }
 
 export interface OverlayPayload {
+  mode: 'screen' | 'keyboard-screen'
   speakerCount: SpeakerCount
   shortcut: string[]
   holdMs: number
@@ -142,6 +145,8 @@ export const IPC = {
   startSession: 'session:start',
   sessionState: 'session:state',
   sessionResult: 'session:result',
+  sessionProgress: 'session:progress',
+  sessionStop: 'session:stop',
   audioStopped: 'audio:stopped',
   audioCheck: 'audio:check',
   audioEnable: 'audio:enable',
@@ -151,6 +156,7 @@ export const IPC = {
   overlayProgress: 'overlay:progress',
   overlayFinish: 'overlay:finish',
   overlayReady: 'overlay:ready',
+  overlayDismiss: 'overlay:dismiss',
   windowMinimize: 'window:minimize',
   windowClose: 'window:close'
 } as const
