@@ -11,7 +11,7 @@
 - 本机开发：macOS 27.3.0 Apple Silicon；命令形式统一为 bash。当前验证环境 Node 26.13.0、npm 11.20.0、Electron 45.8.1、.NET SDK 10.0.405（项目 `.cache/dotnet` 或 PATH）。
 - 目标平台：macOS 12+ Apple Silicon（arm64 `.dmg`）；Windows x64（NSIS 安装器 + 便携版）；Linux x64 X11（AppImage + `.deb`，依赖 `x11-xserver-utils`）。
 - 线上服务器：无。纯本地桌面应用，没有域名、端口、数据库或远程后端；不对外监听。
-- 技能约定：用户桌面的通用 `AGENTS.template.md` 位于仓库外，不得修改；本文件按 `project-structure-setup` 与本地新增的 `bytebreeze-project-structure` 技能及项目实际维护。
+- 技能约定：用户桌面的通用 `AGENTS.template.md` 位于仓库外，不得修改；本文件按 `project-structure-setup` 与项目实际维护。
 
 ## 红线（必须先问或明确禁止）
 
