@@ -39,7 +39,7 @@
 | `App/Linux/` | `KeyboardShield/` C# 项目（X11 抓取 + `xset` + 音量工具回退）与 `build.mjs` | 输出 `Build/Linux/shield/linux/ByteBreezeShield`；仅支持 X11，Wayland 明确失败 |
 | `Build/` | 根目录构建产物文件夹；`Build/README.md` 说明输出约定，`Build/Mac/`、`Build/Windows/`、`Build/Linux/` 为平台输出 | 平台输出目录不提交 git、验收后可删除；`Build/README.md` 纳入 git；各目录分开放对应平台构建好的项目和安装包 |
 | `assets/` | 公共资源母版：logo、字体、图标、公用插画；`assets/logo/logo.svg` 是品牌矢量母版 | **只改母版**；用 `npm run assets:sync` 同步到 `App/Windows-Mac-Linux/build/`，用 `npm run assets:check` 校验；不放构建产物、凭证 |
-| `tools/` | 通用仓库工具：Electron 安装、开发启动、资源同步、图标打包、安装包美术资源生成、打包输出清理 | 脚本不写注释；平台专属构建脚本放 `App/Mac/`、`App/Windows/`、`App/Linux/`；`clean-build-output.mjs` 保证每个平台只留下一个安装包文件 |
+| `tools/` | 通用仓库工具：Electron 安装、开发启动、资源同步、图标打包、安装包美术资源生成、DMG 隐藏文件定位包装、macOS Finder 文件图标设置、打包输出清理 | 脚本不写注释；平台专属构建脚本放 `App/Mac/`、`App/Windows/`、`App/Linux/`；`clean-build-output.mjs` 保证每个平台只留下一个安装包文件 |
 | `tests/` | Vitest 单元测试、静默 Electron 端到端测试、模拟辅助进程 | 端到端始终使用 `BYTEBREEZE_TEST_AUDIO_SILENT=1`、`--mute-audio` 与桩辅助进程，截图输出 `test-results/` |
 | `docs/` | 产品、功能、非功能、接口、数据模型、部署、本机开发、验收、未完成事项文档 | 文档开头保留三行说明；行为/命令变化时同提交更新 |
 | `plan/` | 里程碑 `里程碑.md`（M1–M4） | 不编造日期；完成项写回状态与验收证据 |

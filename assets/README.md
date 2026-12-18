@@ -6,11 +6,11 @@
 
 | 路径 | 内容 | 体积（约） |
 | --- | --- | --- |
-| `assets/logo/logo.svg` | 应用图标矢量母版，1024 × 1024，透明背景 | 1 KB |
-| `assets/logo/icon.png` | 1024 × 1024 透明 PNG 导出 | 84 KB |
-| `assets/logo/icon.ico` | Windows 多尺寸图标（16–256） | 38 KB |
-| `assets/logo/icon.icns` | macOS 应用图标 | 294 KB |
-| `assets/logo/icons/` | Linux 图标目录，9 个 PNG（16–1024） | 169 KB |
+| `assets/logo/logo.svg` | 应用图标矢量母版，1024 × 1024，透明背景；米白圆角底板 + 墨绿双层声波 + 橙点，与界面内 BrandMark 一致 | 1 KB |
+| `assets/logo/icon.png` | 1024 × 1024 透明 PNG 导出 | 97 KB |
+| `assets/logo/icon.ico` | Windows 多尺寸图标（16–256） | 40 KB |
+| `assets/logo/icon.icns` | macOS 应用图标 | 323 KB |
+| `assets/logo/icons/` | Linux 图标目录，9 个 PNG（16–1024） | 236 KB |
 | `assets/font/` | 字体母版目录；当前使用系统字体栈，无随包字体 | 见目录说明 |
 | `assets/icon/` | 可复用图标母版目录；当前图标为项目内 React SVG 组件 | 见目录说明 |
 | `assets/image/` | 公共插画/背景目录；当前扬声器插图为代码内 SVG，无独立位图 | 见目录说明 |
@@ -23,7 +23,7 @@
 | Windows | `App/Windows-Mac-Linux/build/icon.ico` | 从 `assets/logo/icon.ico` 同步 |
 | Linux | `App/Windows-Mac-Linux/build/icons/` | 从 `assets/logo/icons/` 同步 |
 | Electron 窗口与图标源 | `App/Windows-Mac-Linux/build/icon.png` | 从 `assets/logo/icon.png` 同步 |
-| 界面内品牌标记 | `App/Windows-Mac-Linux/renderer/components/BrandMark.tsx` | 直接使用项目内 SVG 组件，与 `logo.svg` 同源风格 |
+| 界面内品牌标记 | `App/Windows-Mac-Linux/renderer/components/BrandMark.tsx` | 直接使用项目内 SVG 组件，与 `logo.svg` 保持同一造型和配色 |
 | 界面内功能图标 | `App/Windows-Mac-Linux/renderer/components/Icon.tsx` | 统一的项目自制 SVG 图标集 |
 | 扬声器插图 | `App/Windows-Mac-Linux/renderer/components/SpeakerIllustration.tsx` | 统一的项目自制 SVG 插图 |
 

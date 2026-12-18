@@ -70,7 +70,7 @@ def draw_sine(draw, y, amp, period, phase, color, width, x0, x1):
     draw.line(pts, fill=color, width=width, joint='curve')
 
 def build_dmg_bg():
-    W, H = 1320, 840
+    W, H = 1320, 1180
     img = vertical_gradient(W, H, (249, 246, 239), (238, 233, 222))
     add_glow(img, 1120, 70, 470, (214, 235, 225), 0.72)
     add_glow(img, 120, 830, 440, (251, 239, 228), 0.8)
@@ -123,8 +123,11 @@ def build_dmg_bg():
     d.text((1212, 794), '桌面清洁护理', font=han(20), fill=MUTED + (175,), anchor='rm')
     d.ellipse((1030, 724, 1046, 740), fill=AMBER + (190,))
     d.ellipse((1074, 724, 1086, 736), fill=FOREST + (90,))
+    d.line((108, 838, 1212, 838), fill=FOREST + (26,), width=2)
+    d.text((108, 872), '系统辅助文件', font=han(19, True), fill=INK_SOFT + (200,), anchor='lm')
+    d.text((258, 872), '开启“显示隐藏文件”时在此显示', font=han(17), fill=MUTED + (190,), anchor='lm')
     retina = img.convert('RGB')
-    standard = retina.resize((660, 420), Image.LANCZOS)
+    standard = retina.resize((660, 590), Image.LANCZOS)
     standard.save(OUT / 'background.png', 'PNG', optimize=True)
     retina.save(OUT / 'background@2x.png', 'PNG', optimize=True)
 

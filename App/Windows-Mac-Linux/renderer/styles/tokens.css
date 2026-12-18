@@ -26,6 +26,8 @@
   --color-amber-ink: #874525;
   --color-amber-soft: #fbefe4;
   --color-amber-line: #ebc6ab;
+  --color-forest-ring: rgba(27, 77, 62, 0.12);
+  --color-amber-ring: rgba(201, 106, 61, 0.12);
   --color-danger: #aa4638;
   --color-danger-soft: #f9eae5;
   --color-danger-line: #e4bdb6;
@@ -106,6 +108,7 @@
   --shadow-option: 0 14px 28px -20px rgba(27, 77, 62, 0.45);
   --shadow-button: 0 14px 24px -16px rgba(17, 56, 45, 0.65);
   --shadow-dialog: 0 32px 72px -28px rgba(12, 27, 21, 0.55);
+  --shadow-banner-icon: 0 6px 14px -10px rgba(25, 39, 31, 0.28);
   --shadow-toast: 0 20px 36px -20px rgba(12, 27, 21, 0.55);
 
   --duration-fast: 120ms;
@@ -113,9 +116,12 @@
   --duration-reveal: 420ms;
   --duration-count: 260ms;
   --duration-ring: 90ms;
+  --duration-swap: 260ms;
+  --duration-panel: 360ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-leave: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --size-icon-sm: 16px;
   --size-icon-md: 20px;
@@ -147,7 +153,6 @@
   --main-padding-bottom: 28px;
   --hero-gap: 22px;
   --panel-padding: 24px;
-  --panel-min-height: 424px;
   --option-min-height: 224px;
   --notice-min-height: 56px;
   --button-height: 56px;

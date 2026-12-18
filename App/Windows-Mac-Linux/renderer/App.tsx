@@ -12,9 +12,19 @@ import { Keycaps } from './components/Keycaps'
 import { SettingsDialog } from './components/SettingsDialog'
 import { SpeakerIllustration } from './components/SpeakerIllustration'
 import { CleaningAudioEngine } from './audio/cleaning-audio'
+import { useAnimatedHeight } from './use-animated-height'
 
 type AudioState = 'idle' | 'ready' | 'playing' | 'stopping' | 'stopped' | 'error'
 type ToastState = { kind: 'success' | 'error'; message: string }
+type BannerSpec = {
+  key: string
+  tone: 'permission' | 'blocked' | 'running'
+  role: 'alert' | 'status'
+  icon: IconName
+  title: string
+  body: string
+  action?: { label: string; disabled: boolean; onClick: () => void }
+}
 type AudioController = Pick<CleaningAudioEngine, 'prepare' | 'play' | 'stop' | 'stopImmediately' | 'dispose'>
 
 class SilentAudioEngine implements AudioController {
@@ -334,6 +344,55 @@ export function App() {
     }
   }
 
+  const selectedMode = deriveCleaningMode(selectedFeatures)
+  const soundSelected = selectedFeatures.includes('sound')
+  const keyboardSelected = selectedFeatures.includes('keyboard')
+  const screenSelected = selectedFeatures.includes('screen')
+  const busy = starting || phase !== 'idle'
+  const threeLocked = soundSelected && settings.speakerCount === 3 && !threeConfirmed
+  const audioReady = audioStatus.supported === false || (audioStatus.available && !audioStatus.muted)
+  const holdSeconds = Math.round((boot?.holdMs ?? HOLD_DURATION_MS) / 1000)
+  const durationSeconds = Math.round((boot?.durationMs ?? CLEANING_DURATION_MS) / 1000)
+  const soundRunning = sessionMode === 'sound' && phase === 'active'
+  const exitCardMode = soundSelected ? 'sound' : keyboardSelected ? 'keyboard' : screenSelected ? 'screen' : 'none'
+  const selectionPanelRef = useAnimatedHeight<HTMLElement>([selectedMode, soundSelected, settings.speakerCount, holdSeconds, boot?.platform])
+  const flowCardRef = useAnimatedHeight<HTMLElement>([selectedMode, settings.speakerCount, holdSeconds, durationSeconds])
+  const exitCardRef = useAnimatedHeight<HTMLElement>([exitCardMode, settings.shortcut.join('+'), holdSeconds, durationSeconds])
+  let activeBanner: BannerSpec | null = null
+  if (!shield.available && keyboardSelected) {
+    activeBanner = shield.needsPermission ? {
+      key: 'shield-permission', tone: 'permission', role: 'alert', icon: 'shield',
+      title: '开启辅助功能权限', body: '在系统设置中开启 ByteBreezeShield 的辅助功能权限，返回后会自动检查。',
+      action: { label: shieldBusy ? '正在打开…' : '去开启', disabled: shieldBusy, onClick: () => { void handleShieldRequest() } }
+    } : {
+      key: 'shield-blocked', tone: 'blocked', role: 'alert', icon: 'warning',
+      title: '当前环境无法锁定键盘', body: shield.message ?? '请重新打开 ByteBreeze。'
+    }
+  } else if (soundSelected && !audioReady && !audioDialogOpen) {
+    activeBanner = {
+      key: audioStatus.available ? 'audio-muted' : 'audio-unavailable', tone: 'permission', role: 'status',
+      icon: audioStatus.available ? 'volume' : 'warning',
+      title: audioStatus.available ? '扬声器处于静音状态' : '未检测到可用的扬声器',
+      body: audioStatus.available ? '开启后会先进行无声检测，不会播放任何声音。' : audioStatus.message ?? '请连接或启用系统输出设备后重新检测。',
+      action: {
+        label: audioStatus.available ? '开启并检测' : '重新检测', disabled: false,
+        onClick: () => {
+          if (audioStatus.available) {
+            setAudioError(null)
+            setAudioDialogOpen(true)
+          } else {
+            void refreshAudio()
+          }
+        }
+      }
+    }
+  } else if (soundRunning) {
+    activeBanner = {
+      key: 'sound-running', tone: 'running', role: 'status', icon: 'volume',
+      title: '声音清洁进行中', body: `声音独立运行，不会锁定键盘，也不会让屏幕黑屏；${durationSeconds} 秒后自动停止。`
+    }
+  }
+
   if (!boot) {
     return (
       <div className="boot-screen">
@@ -343,19 +402,9 @@ export function App() {
     )
   }
 
-  const selectedMode = deriveCleaningMode(selectedFeatures)
-  const soundSelected = selectedFeatures.includes('sound')
-  const keyboardSelected = selectedFeatures.includes('keyboard')
-  const screenSelected = selectedFeatures.includes('screen')
-  const busy = starting || phase !== 'idle'
-  const threeLocked = soundSelected && settings.speakerCount === 3 && !threeConfirmed
-  const audioReady = audioStatus.supported === false || (audioStatus.available && !audioStatus.muted)
   const canStart = !busy && selectedMode !== null && (!keyboardSelected || shield.available) && (!soundSelected || (audioReady && !threeLocked))
-  const holdSeconds = Math.round(boot.holdMs / 1000)
-  const durationSeconds = Math.round(boot.durationMs / 1000)
   const activeOption = SPEAKER_OPTIONS.find((option) => option.count === settings.speakerCount) ?? SPEAKER_OPTIONS[1]
   const activeKeyboardOnly = sessionMode === 'keyboard' && phase !== 'idle'
-  const soundRunning = sessionMode === 'sound' && phase === 'active'
   const buttonLabel = soundRunning ? '停止声音清洁' : busy ? (phase === 'preparing' ? '正在准备…' : '清洁进行中') : '开始清洁'
   const statusClass = shield.available ? 'is-ready' : shield.needsPermission ? 'is-waiting' : 'is-blocked'
   const statusTitle = shield.available ? '准备就绪' : shield.needsPermission ? '等待授权' : '环境受限'
@@ -411,7 +460,7 @@ export function App() {
         <div className={`sidebar__status ${statusClass}`}>
           <span className="status-dot" aria-hidden="true" />
           <div className="sidebar__status-copy">
-            <span className="sidebar__status-title">{statusTitle}</span>
+            <span key={statusTitle} className="sidebar__status-title">{statusTitle}</span>
             <span className="sidebar__status-sub">{PLATFORM_LABEL[boot.platform]} · v{boot.version}</span>
           </div>
         </div>
@@ -468,61 +517,14 @@ export function App() {
             </div>
             <div className="hero__badge">
               <Icon name="clock" size="sm" />
-              <span>{heroBadge}</span>
+              <span key={heroBadge} className="hero__badge-label">{heroBadge}</span>
             </div>
           </header>
 
-          {!shield.available && keyboardSelected && (
-            <section className={'shield-banner' + (shield.needsPermission ? ' shield-banner--permission' : ' shield-banner--blocked')} role="alert">
-              <span className="shield-banner__icon"><Icon name={shield.needsPermission ? 'shield' : 'warning'} /></span>
-              <div className="shield-banner__copy">
-                <strong>{shield.needsPermission ? '开启辅助功能权限' : '当前环境无法锁定键盘'}</strong>
-                <span>{shield.needsPermission ? '在系统设置中开启 ByteBreezeShield 的辅助功能权限，返回后会自动检查。' : shield.message ?? '请重新打开 ByteBreeze。'}</span>
-              </div>
-              {shield.needsPermission && (
-                <button type="button" className="banner-action" disabled={shieldBusy} onClick={() => { void handleShieldRequest() }}>
-                  {shieldBusy ? '正在打开…' : '去开启'}
-                </button>
-              )}
-            </section>
-          )}
-
-          {soundSelected && !audioReady && !audioDialogOpen && (
-            <section className="shield-banner shield-banner--permission" role="status">
-              <span className="shield-banner__icon"><Icon name={audioStatus.available ? 'volume' : 'warning'} /></span>
-              <div className="shield-banner__copy">
-                <strong>{audioStatus.available ? '扬声器处于静音状态' : '未检测到可用的扬声器'}</strong>
-                <span>{audioStatus.available ? '开启后会先进行无声检测，不会播放任何声音。' : audioStatus.message ?? '请连接或启用系统输出设备后重新检测。'}</span>
-              </div>
-              <button
-                type="button"
-                className="banner-action"
-                onClick={() => {
-                  if (audioStatus.available) {
-                    setAudioError(null)
-                    setAudioDialogOpen(true)
-                  } else {
-                    void refreshAudio()
-                  }
-                }}
-              >
-                {audioStatus.available ? '开启并检测' : '重新检测'}
-              </button>
-            </section>
-          )}
-
-          {soundRunning && (
-            <section className="shield-banner shield-banner--running" role="status" data-sound-running="true">
-              <span className="shield-banner__icon"><Icon name="volume" /></span>
-              <div className="shield-banner__copy">
-                <strong>声音清洁进行中</strong>
-                <span>声音独立运行，不会锁定键盘，也不会让屏幕黑屏；{durationSeconds} 秒后自动停止。</span>
-              </div>
-            </section>
-          )}
+          <AnimatedBanner banner={activeBanner} />
 
           <div className="workspace">
-            <section className="selection-panel" aria-labelledby="mode-heading">
+            <section ref={selectionPanelRef} className="selection-panel" aria-labelledby="mode-heading">
               <div className="section-head">
                 <div>
                   <h2 id="mode-heading">选择清洁方式</h2>
@@ -558,15 +560,15 @@ export function App() {
 
               <div className={'selection-notice' + (selectedMode ? '' : ' is-warning')} aria-live="polite" data-selected-mode={selectedMode ?? 'none'}>
                 {!selectedMode ? (
-                  <div className="quiet-tip"><Icon name="warning" size="sm" /><span>请至少选择一种清洁方式。</span></div>
+                  <div key="none" className="quiet-tip"><Icon name="warning" size="sm" /><span>请至少选择一种清洁方式。</span></div>
                 ) : selectedMode === 'sound' ? (
-                  <div className="quiet-tip"><Icon name="volume" size="sm" /><span>声音清洁只单独进行，不会锁定键盘或让屏幕黑屏。</span></div>
+                  <div key="sound" className="quiet-tip"><Icon name="volume" size="sm" /><span>声音清洁只单独进行，不会锁定键盘或让屏幕黑屏。</span></div>
                 ) : selectedMode === 'keyboard' ? (
-                  <div className="quiet-tip"><Icon name="keyboard" size="sm" /><span>键盘清洁在应用内进行，屏幕保持点亮；同时长按退出快捷键 {holdSeconds} 秒即可退出。</span></div>
+                  <div key="keyboard" className="quiet-tip"><Icon name="keyboard" size="sm" /><span>键盘清洁在应用内进行，屏幕保持点亮；同时长按退出快捷键 {holdSeconds} 秒即可退出。</span></div>
                 ) : selectedMode === 'screen' ? (
-                  <div className="quiet-tip"><Icon name="monitor" size="sm" /><span>屏幕清洁只显示纯黑覆盖层，不锁定键盘；按任意键或点击鼠标即可退出。</span></div>
+                  <div key="screen" className="quiet-tip"><Icon name="monitor" size="sm" /><span>屏幕清洁只显示纯黑覆盖层，不锁定键盘；按任意键或点击鼠标即可退出。</span></div>
                 ) : (
-                  <div className="quiet-tip"><Icon name="monitor" size="sm" /><span>已选择键盘 + 屏幕组合：开始后屏幕会变黑并锁定键盘，长按退出快捷键 {holdSeconds} 秒即可退出。</span></div>
+                  <div key="keyboard-screen" className="quiet-tip"><Icon name="monitor" size="sm" /><span>已选择键盘 + 屏幕组合：开始后屏幕会变黑并锁定键盘，长按退出快捷键 {holdSeconds} 秒即可退出。</span></div>
                 )}
               </div>
 
@@ -604,7 +606,7 @@ export function App() {
                   </div>
                   <div className={'selection-notice' + (settings.speakerCount === 3 ? ' is-warning' : '')} aria-live="polite">
                     {settings.speakerCount === 3 ? (
-                      <div className="warning-box">
+                      <div key="speaker-warning" className="warning-box">
                         <span className="warning-box__icon"><Icon name="warning" size="sm" /></span>
                         <div className="warning-box__copy">
                           <strong>三扬声器会让音量明显叠加</strong>
@@ -617,7 +619,7 @@ export function App() {
                         </label>
                       </div>
                     ) : (
-                      <div className="quiet-tip">
+                      <div key="speaker-tip" className="quiet-tip">
                         <Icon name="headphones" size="sm" />
                         <span>开始前请取下耳机，让清洁声波直接作用于扬声器。</span>
                       </div>
@@ -628,14 +630,14 @@ export function App() {
             </section>
 
             <aside className="control-column" aria-label="清洁控制">
-              <section className="flow-card">
+              <section ref={flowCardRef} className="flow-card">
                 <div className="flow-card__head">
                   <span className="card-label">本次清洁</span>
-                  <span className="flow-card__count">{modeTitle}</span>
+                  <span key={modeTitle} className="flow-card__count">{modeTitle}</span>
                 </div>
-                <ol className="flow-list">
+                <ol key={selectedMode ?? 'none'} className="flow-list">
                   {flowSteps.map((step, index) => (
-                    <li key={step.title} className="flow-step">
+                    <li key={`${selectedMode ?? 'none'}-${step.title}`} className="flow-step">
                       <span className="flow-step__index">{String(index + 1).padStart(2, '0')}</span>
                       <div className="flow-step__text">
                         <strong>{step.title}</strong>
@@ -645,15 +647,17 @@ export function App() {
                   ))}
                 </ol>
                 <div className="flow-card__footer">
-                  {soundSelected ? (
-                    <><Icon name="volume" size="sm" /><span>{waveSummary}</span><span className="flow-card__duration">{durationSeconds}s</span></>
-                  ) : keyboardSelected ? (
-                    <><Icon name="keyboard" size="sm" /><span>长按退出</span><span className="flow-card__duration">{holdSeconds}s</span></>
-                  ) : screenSelected ? (
-                    <><Icon name="monitor" size="sm" /><span>任意键 / 点击退出</span></>
-                  ) : (
-                    <><Icon name="clock" size="sm" /><span>等待选择清洁方式</span></>
-                  )}
+                  <div key={selectedMode ?? 'none'} className="flow-card__footer-inner">
+                    {soundSelected ? (
+                      <><Icon name="volume" size="sm" /><span>{waveSummary}</span><span className="flow-card__duration">{durationSeconds}s</span></>
+                    ) : keyboardSelected ? (
+                      <><Icon name="keyboard" size="sm" /><span>长按退出</span><span className="flow-card__duration">{holdSeconds}s</span></>
+                    ) : screenSelected ? (
+                      <><Icon name="monitor" size="sm" /><span>任意键 / 点击退出</span></>
+                    ) : (
+                      <><Icon name="clock" size="sm" /><span>等待选择清洁方式</span></>
+                    )}
+                  </div>
                 </div>
               </section>
 
@@ -665,41 +669,43 @@ export function App() {
                 </button>
               ) : (
                 <button type="button" className="start-button" disabled={!canStart} onClick={() => { void handleStart() }}>
-                  {busy ? <Icon name="spinner" className="spin" /> : <Icon name={keyboardSelected ? 'keyboard' : screenSelected ? 'monitor' : 'wave'} />}
+                  {busy ? <Icon name="spinner" className="spin" /> : <Icon key={keyboardSelected ? 'keyboard' : screenSelected ? 'monitor' : 'wave'} name={keyboardSelected ? 'keyboard' : screenSelected ? 'monitor' : 'wave'} className="start-button__mode-icon" />}
                   <span>{buttonLabel}</span>
                   <span className="start-button__arrow" aria-hidden="true">{!busy && <Icon name="arrowRight" size="sm" />}</span>
                 </button>
               )}
 
-              <section className="exit-card">
-                {screenSelected && !keyboardSelected && !soundSelected ? (
-                  <>
-                    <div className="exit-card__head"><span className="card-label">退出方式</span></div>
-                    <p className="exit-card__hint">按任意键或点击鼠标</p>
-                    <p className="exit-card__sub">即可退出屏幕清洁；键盘不会被锁定。</p>
-                  </>
-                ) : keyboardSelected && !soundSelected ? (
-                  <>
-                    <div className="exit-card__head">
-                      <span className="card-label">提前退出</span>
-                      <button type="button" className="text-button" disabled={busy} onClick={() => setDialogOpen(true)}>更改</button>
-                    </div>
-                    <div className="exit-card__keys"><Keycaps tokens={settings.shortcut} platform={boot.platform} size="md" /></div>
-                    <p className="exit-card__hint">同时长按 <strong>{holdSeconds} 秒</strong> 即可退出</p>
-                    <p className="exit-card__sub">在键盘清洁模式中按住时显示剩余时间。</p>
-                  </>
-                ) : soundSelected ? (
-                  <>
-                    <div className="exit-card__head"><span className="card-label">结束方式</span></div>
-                    <p className="exit-card__hint">{durationSeconds} 秒后自动停止</p>
-                    <p className="exit-card__sub">也可以点击「停止声音清洁」提前结束；不会锁定键盘或黑屏。</p>
-                  </>
-                ) : (
-                  <>
-                    <div className="exit-card__head"><span className="card-label">退出方式</span></div>
-                    <p className="exit-card__sub">请先选择清洁方式。</p>
-                  </>
-                )}
+              <section ref={exitCardRef} className="exit-card">
+                <div key={exitCardMode} className="exit-card__content">
+                  {screenSelected && !keyboardSelected && !soundSelected ? (
+                    <>
+                      <div className="exit-card__head"><span className="card-label">退出方式</span></div>
+                      <p className="exit-card__hint">按任意键或点击鼠标</p>
+                      <p className="exit-card__sub">即可退出屏幕清洁；键盘不会被锁定。</p>
+                    </>
+                  ) : keyboardSelected && !soundSelected ? (
+                    <>
+                      <div className="exit-card__head">
+                        <span className="card-label">提前退出</span>
+                        <button type="button" className="text-button" disabled={busy} onClick={() => setDialogOpen(true)}>更改</button>
+                      </div>
+                      <div className="exit-card__keys"><Keycaps tokens={settings.shortcut} platform={boot.platform} size="md" /></div>
+                      <p className="exit-card__hint">同时长按 <strong>{holdSeconds} 秒</strong> 即可退出</p>
+                      <p className="exit-card__sub">在键盘清洁模式中按住时显示剩余时间。</p>
+                    </>
+                  ) : soundSelected ? (
+                    <>
+                      <div className="exit-card__head"><span className="card-label">结束方式</span></div>
+                      <p className="exit-card__hint">{durationSeconds} 秒后自动停止</p>
+                      <p className="exit-card__sub">也可以点击「停止声音清洁」提前结束；不会锁定键盘或黑屏。</p>
+                    </>
+                  ) : (
+                    <>
+                      <div className="exit-card__head"><span className="card-label">退出方式</span></div>
+                      <p className="exit-card__sub">请先选择清洁方式。</p>
+                    </>
+                  )}
+                </div>
               </section>
             </aside>
           </div>
@@ -733,6 +739,57 @@ export function App() {
           <button type="button" className="toast__close" aria-label="关闭提示" onClick={() => setToast(null)}><Icon name="close" size="sm" /></button>
         </div>
       )}
+    </div>
+  )
+}
+
+function AnimatedBanner({ banner }: { banner: BannerSpec | null }) {
+  const [rendered, setRendered] = useState<BannerSpec | null>(banner)
+  const [open, setOpen] = useState(false)
+  const latestRef = useRef<BannerSpec | null>(banner)
+  latestRef.current = banner
+  const bannerKey = banner?.key ?? null
+  useEffect(() => {
+    let timer: number | null = null
+    let frame = 0
+    if (bannerKey != null) {
+      setRendered(latestRef.current)
+      frame = requestAnimationFrame(() => { setOpen(true) })
+    } else {
+      setOpen(false)
+      timer = window.setTimeout(() => { setRendered(null) }, 420)
+    }
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      if (timer != null) window.clearTimeout(timer)
+    }
+  }, [bannerKey])
+  const visibleBanner = banner ?? rendered
+  const expanded = bannerKey != null && open
+  if (!visibleBanner) return null
+  return (
+    <div className={'banner-collapse' + (expanded ? ' is-open' : '')} aria-hidden={!expanded} inert={!expanded}>
+      <div className="banner-collapse__inner">
+        <div className="banner-collapse__content">
+          <section
+            key={visibleBanner.key}
+            className={'shield-banner shield-banner--' + visibleBanner.tone}
+            role={visibleBanner.role}
+            data-sound-running={visibleBanner.key === 'sound-running' ? 'true' : undefined}
+          >
+            <span className="shield-banner__icon"><Icon name={visibleBanner.icon} /></span>
+            <div className="shield-banner__copy">
+              <strong>{visibleBanner.title}</strong>
+              <span>{visibleBanner.body}</span>
+            </div>
+            {visibleBanner.action && (
+              <button type="button" className="banner-action" disabled={visibleBanner.action.disabled} onClick={visibleBanner.action.onClick}>
+                {visibleBanner.action.label}
+              </button>
+            )}
+          </section>
+        </div>
+      </div>
     </div>
   )
 }

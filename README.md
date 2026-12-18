@@ -137,7 +137,7 @@ npm run dist:win   # Build/Windows/ByteBreeze-Setup-1.0.0-x64.exe（唯一安装
 npm run dist:linux # Build/Linux/ByteBreeze-1.0.0-x86_64.AppImage（唯一安装包）+ linux-unpacked
 ```
 
-`dist:*` 会自动同步图标、安装 Electron、把通用应用构建到 `App/Windows-Mac-Linux/dist/`、把对应平台辅助进程构建到 `Build/<平台>/shield/`，再由 electron-builder 把打包好的应用与**每平台唯一的安装包**输出到 `Build/<平台>/`：macOS 单个 `.dmg`（带品牌背景、Retina 背景与卷图标）、Windows 单个 NSIS Setup `.exe`（中文欢迎/完成页、品牌侧栏/页眉与程序图标）、Linux 单个 `.AppImage`（内嵌应用图标与桌面项）。`tools/clean-build-output.mjs` 会在打包后移除 blockmap、latest yml 与旧格式安装包；macOS 由 `App/Mac/after-pack.cjs` 给嵌套的 `ByteBreezeShield.app` 与外层应用做 ad-hoc 签名。安装包视觉资源位于 `App/Windows-Mac-Linux/build/`，由 `tools/build-installer-assets.py` 从品牌 logo 生成。完整步骤、回滚与签名说明见 [docs/部署方案.md](docs/部署方案.md)。
+`dist:*` 会自动同步图标、安装 Electron、把通用应用构建到 `App/Windows-Mac-Linux/dist/`、把对应平台辅助进程构建到 `Build/<平台>/shield/`，再由 electron-builder 把打包好的应用与**每平台唯一的安装包**输出到 `Build/<平台>/`：macOS 单个 `.dmg`（带品牌背景、Retina 背景、卷图标与底部“系统辅助文件”隐藏文件专用区）、Windows 单个 NSIS Setup `.exe`（中文欢迎/完成页、品牌侧栏/页眉与程序图标）、Linux 单个 `.AppImage`（内嵌应用图标与桌面项）。`tools/clean-build-output.mjs` 会在打包后移除 blockmap、latest yml 与旧格式安装包，并在 macOS 上通过 `tools/set-file-icon.swift` 给三个安装包文件本身附加新 Logo Finder 图标（Windows 程序图标同时内嵌在 EXE 资源中）；macOS 由 `App/Mac/after-pack.cjs` 给嵌套的 `ByteBreezeShield.app` 与外层应用做 ad-hoc 签名。安装包视觉资源位于 `App/Windows-Mac-Linux/build/`，由 `tools/build-installer-assets.py` 从品牌 logo 生成。完整步骤、回滚与签名说明见 [docs/部署方案.md](docs/部署方案.md)。
 
 ## 文档
 

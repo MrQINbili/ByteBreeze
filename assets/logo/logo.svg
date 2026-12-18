@@ -5,9 +5,9 @@
       <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0a1e18" flood-opacity="0.37"/>
     </filter>
   </defs>
-  <rect x="96" y="86" width="832" height="832" rx="206" fill="#1b4d3e" filter="url(#shadow)"/>
-  <path d="M226 422 C318 292 458 292 512 422 C566 552 708 552 802 422" fill="none" stroke="#fffdf8" stroke-width="56" stroke-linecap="round"/>
-  <path d="M286 626 C360 520 458 520 508 626 C558 732 656 732 728 626" fill="none" stroke="#b9ddd0" stroke-width="44" stroke-linecap="round"/>
-  <rect x="382" y="770" width="138" height="36" rx="18" fill="#85b9a5"/>
-  <circle cx="700" cy="780" r="40" fill="#c96a3d"/>
+  <rect x="96" y="86" width="832" height="832" rx="206" fill="#fffdf8" filter="url(#shadow)"/>
+  <path d="M5770.2 8580.7 C7544.1 6374.3 9361.2 6374.3 10961.9 8580.7 S14379.8 10787.2 15937.3 8580.7" fill="none" stroke="#1b4d3e" stroke-width="62.4" stroke-linecap="round"/>
+  <path d="M5770.2 11392.9 C7544.1 9186.4 9361.2 9186.4 10961.9 11392.9 S14379.8 13599.3 15937.3 11392.9" fill="none" stroke="#1b4d3e" stroke-width="54.1" stroke-linecap="round"/>
+  <path d="M6202.9 14205.0 L10096.6 14205.0" fill="none" stroke="#1b4d3e" stroke-width="54.1" stroke-linecap="round" opacity="0.55"/>
+  <circle cx="14855.7" cy="14205.0" r="47.8" fill="#c96a3d"/>
 </svg>
