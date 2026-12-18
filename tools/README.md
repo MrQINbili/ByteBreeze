@@ -16,4 +16,4 @@
 - Linux：`App/Linux/build.mjs` 发布 `App/Linux/KeyboardShield/KeyboardShield.csproj` 到 `Build/Linux/shield/linux/ByteBreezeShield`。
 - `npm run dist:*` 将构建好的项目与安装包输出到 `Build/Mac/`、`Build/Windows/`、`Build/Linux/`。
 
-图标修改流程见 [`assets/README.md`](../assets/README.md)。所有脚本不写代码注释，机制说明统一放在本文件、README 或 AGENTS.md。
+图标修改流程见 [`assets/README.md`](../assets/README.md)。所有脚本不写代码注释，机制说明统一放在本文件、README 与 `docs/`。

@@ -20,8 +20,7 @@
 
 ## 相关文件
 
-- [README](../README.md)：仓库首页、快速开始、仓库结构与发版命令。
-- [AGENTS.md](../AGENTS.md)：协作规范、红线、目录约定与验证门禁。
+- [README](../README.md)：仓库首页、功能概览、下载安装、开发与发版命令。
 - [assets/README.md](../assets/README.md)：公共资源母版、体积清单、各端取用与换图流程。
 - [plan/里程碑.md](../plan/里程碑.md)：M1–M4 里程碑、交付物、验收点与风险。
 - [LICENSE](../LICENSE)：项目授权声明（CC BY-NC-ND 4.0）。
